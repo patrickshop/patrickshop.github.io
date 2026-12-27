@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="ring" cx="42%" cy="38%" r="62%">
+      <stop offset="0" stop-color="#ffb347"/>
+      <stop offset=".55" stop-color="#ff8a24"/>
+      <stop offset="1" stop-color="#e8650f"/>
+    </radialGradient>
+    <path id="loop" d="M23.5 14V8.5Q23.5 3 29 3H35Q40.5 3 40.5 8.5V14"/>
+  </defs>
+  <!-- rope handles: top, right, bottom, left -->
+  <g fill="none" stroke-linejoin="round">
+    <g stroke="#4a2a12" stroke-width="5">
+      <use href="#loop"/>
+      <use href="#loop" transform="rotate(90 32 32)"/>
+      <use href="#loop" transform="rotate(180 32 32)"/>
+      <use href="#loop" transform="rotate(270 32 32)"/>
+    </g>
+    <g stroke="#dcbb82" stroke-width="2.6">
+      <use href="#loop"/>
+      <use href="#loop" transform="rotate(90 32 32)"/>
+      <use href="#loop" transform="rotate(180 32 32)"/>
+      <use href="#loop" transform="rotate(270 32 32)"/>
+    </g>
+  </g>
+  <!-- ring with a see-through centre -->
+  <path fill="url(#ring)" stroke="#4a2a12" stroke-width="2.5" fill-rule="evenodd"
+        d="M32 10.5a21.5 21.5 0 1 1 0 43a21.5 21.5 0 1 1 0-43Zm0 11.5a10 10 0 1 0 0 20a10 10 0 1 0 0-20Z"/>
+</svg>

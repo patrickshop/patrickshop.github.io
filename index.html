@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PatrickShop — Xbox Game Pass Ultimate для Xbox и ПК</title>
+<meta name="description" content="Подписка Xbox Game Pass Ultimate от 1 до 12 месяцев на свой или новый аккаунт. Цены с Plati.Market, отзывы покупателей, поддержка в Telegram.">
+<meta name="theme-color" content="#0d0e10">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PatrickShop · Xbox Game Pass Ultimate">
+<meta property="og:description" content="Подписка на 1–12 месяцев на свой или новый аккаунт. Цены и отзывы с Plati.Market.">
+<meta property="og:url" content="https://patrickshop-xbox.maynfixx.chatgpt.site/">
+<meta property="og:image" content="https://patrickshop-xbox.maynfixx.chatgpt.site/assets/halo.jpg">
+<meta property="og:image:alt" content="Мастер Чиф на фоне кольца из Halo Infinite">
+<link rel="icon" href="assets/favicon.png" type="image/png" sizes="180x180">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="preload" href="assets/manrope.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="assets/anton.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="assets/halo.jpg" as="image">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+<script defer src="prices.js"></script>
+<script defer src="reviews.js"></script>
+<script defer src="catalog.js"></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+<symbol id="tg" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M21.98 4.65c.29-1.42-.52-2.04-1.64-1.62L2.6 9.91c-1.6.61-1.57 1.5-.26 1.91l4.54 1.42L17.4 6.61c.5-.31.96-.14.58.2l-8.51 7.68-.33 4.62c.49 0 .71-.22.98-.48l2.2-2.14 4.58 3.38c.85.47 1.46.23 1.67-.79Z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></symbol>
+<symbol id="sync" viewBox="0 0 24 24"><path d="M20 5v5h-5m5 0A8.3 8.3 0 1 0 19 17"/></symbol>
+<symbol id="thumb" viewBox="0 0 24 24"><path d="M7 10v11H3V10zm0 0 4-5c.6-.8 1-2 1-3 2.8 0 3.8 1.8 3.3 4L14.6 9h4.9c1.6 0 2.6 1.4 2.2 3l-1.6 7c-.3 1.2-1 2-2.5 2H7"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="m9 15 6-6m-7 2-3 3a4.25 4.25 0 0 0 6 6l3-3m-4-10 3-3a4.25 4.25 0 0 1 6 6l-3 3"/></symbol>
+</svg>
+
+<header class="site-header">
+<div class="wrap bar">
+<a class="brand" href="#top"><img src="assets/brand.svg" alt="" width="29" height="22">PatrickShop</a>
+<nav id="links" aria-label="Разделы">
+<a href="#prices">Цены</a><a href="#inside">Что входит</a><a href="#catalog">Игры</a><a href="#reviews">Отзывы</a><a href="#how">Как купить</a><a href="#questions">Вопросы</a>
+</nav>
+<a class="btn ghost small" href="https://t.me/patrickshop1" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#tg"/></svg>Telegram<span class="dot" data-support-dot hidden></span></a>
+<button id="burger" aria-controls="links" aria-expanded="false" aria-label="Меню"><svg aria-hidden="true"><use href="#menu"/></svg></button>
+</div>
+</header>
+
+<main>
+<section class="hero">
+<img class="hero-art" src="assets/halo.jpg" alt="" fetchpriority="high" width="2560" height="1329">
+<div class="wrap hero-text">
+<h1><span class="line"><span>Game Pass</span></span> <span class="line accent"><span>Ultimate</span></span></h1>
+<p class="lead">Подписка на 1–12 месяцев для Xbox и ПК. Подключаем на твой аккаунт Microsoft или на новый — обычно за 10–120 минут.</p>
+<div class="hero-actions">
+<a class="btn primary" href="#prices">Выбрать срок<span id="hero-from"></span></a>
+<a class="hero-reviews" href="#reviews" id="review-count">Отзывы покупателей</a>
+</div>
+</div>
+</section>
+
+<section class="wrap section" id="prices" aria-labelledby="price-title">
+<div class="section-head">
+<h2 id="price-title">Цены</h2>
+<div class="sync"><span id="price-stamp" role="status">Plati.Market</span><button id="reload-prices" aria-label="Обновить цены" title="Обновить цены"><svg aria-hidden="true"><use href="#sync"/></svg></button></div>
+</div>
+<p class="warn" id="price-warning" hidden>Не удалось обновить цены. Перед оплатой сверь сумму на Plati.Market.</p>
+<p class="warn" id="term-alert" role="status"></p>
+<p class="warn" id="no-offers" hidden>Сейчас нет доступных вариантов. <a href="https://plati.market/itm/xbox-game-pass-ultimate-1-12-fast-mega-cheap-fast/5081832" target="_blank" rel="noopener">Проверить на Plati.Market</a></p>
+
+<div id="price-widget">
+<div class="choose">
+<div class="accounts" role="group" aria-label="Тип аккаунта">
+<button data-account="own" aria-pressed="true">Свой аккаунт</button>
+<button data-account="new" aria-pressed="false">Новый аккаунт</button>
+</div>
+<p id="account-hint"></p>
+<div id="terms" role="group" aria-label="Срок подписки"></div>
+</div>
+
+<aside class="summary" aria-label="Выбранный вариант">
+<div aria-live="polite" aria-atomic="true" id="pass-total">
+<p id="pass-kind"></p>
+<p id="pass-term"></p>
+<p id="total"></p>
+<p id="rate"></p>
+</div>
+<p id="until"></p>
+<p id="until-note" hidden>Для сроков от 6 месяцев дата может отличаться до 14 дней.</p>
+<a class="btn primary wide" href="https://plati.market/itm/xbox-game-pass-ultimate-1-12-fast-mega-cheap-fast/5081832" target="_blank" rel="noopener">Купить на Plati.Market<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+<p id="on-market"></p>
+<button class="text-btn" id="copy-offer"><svg aria-hidden="true"><use href="#link"/></svg><span role="status">Скопировать ссылку на вариант</span></button>
+</aside>
+</div>
+<noscript><p><a href="https://plati.market/itm/xbox-game-pass-ultimate-1-12-fast-mega-cheap-fast/5081832" target="_blank" rel="noopener">Цены и все сроки на Plati.Market</a></p></noscript>
+</section>
+
+<section class="wrap section" id="inside" aria-labelledby="inside-title">
+<div class="section-head">
+<h2 id="inside-title">Что входит в Ultimate</h2>
+</div>
+<ul class="perks">
+<li>
+<img src="assets/forza.jpg" alt="" loading="lazy" width="1920" height="1080">
+<div><h3>Каталог Game Pass</h3>
+<p>Сотни игр для Xbox и ПК, новинки Microsoft в день выхода, сетевая игра на консоли и облачный гейминг на совместимых устройствах.</p></div>
+</li>
+<li>
+<img src="assets/football.jpg" alt="" loading="lazy" width="1920" height="620" class="pos-right">
+<div><h3>EA Play</h3>
+<p>Подборка игр Electronic Arts, пробные версии отдельных новинок и скидки на цифровые покупки EA. <a href="https://www.xbox.com/en-US/xbox-game-pass/ea-play" target="_blank" rel="noopener">Подробнее</a></p></div>
+</li>
+<li>
+<img src="assets/viking.jpg" alt="" loading="lazy" width="1920" height="620">
+<div><h3>Ubisoft+ Classics</h3>
+<p>Игры Ubisoft для Xbox и ПК. Доступность конкретной части Assassin’s Creed или Far Cry проверяй в каталоге для своей платформы.</p></div>
+</li>
+<li>
+<img src="assets/fort.jpg" alt="" loading="lazy" width="832" height="572">
+<div><h3>Fortnite Crew</h3>
+<p>Боевые пропуски, ежемесячный набор и В-баксы. Чтобы получать бонусы, привяжи профиль Xbox к аккаунту Epic Games.</p></div>
+</li>
+</ul>
+
+</section>
+
+<section class="wrap section" id="catalog" aria-labelledby="catalog-title">
+<div class="section-head">
+<h2 id="catalog-title">Есть ли игра в Game Pass?</h2>
+<a class="more" href="https://www.xbox.com/en-US/xbox-game-pass/games" target="_blank" rel="noopener">Весь каталог на xbox.com<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+</div>
+<form class="search" role="search" onsubmit="return false">
+<label for="game-search">Название игры на английском</label>
+<input id="game-search" type="search" placeholder="Например, Starfield или Forza" autocomplete="off" spellcheck="false" enterkeyhint="search">
+</form>
+<p class="search-status" id="search-status" role="status"></p>
+<ul class="results" id="search-results"></ul>
+
+<div class="rotation">
+<div>
+<h3>Скоро в Game Pass</h3>
+<ul class="shelf" id="coming"></ul>
+</div>
+<div>
+<h3>Скоро уйдёт из Game Pass</h3>
+<p class="shelf-note">Точные даты Microsoft в этом списке не указывает. Если хочешь успеть пройти — начинай сейчас.</p>
+<ul class="shelf" id="leaving"></ul>
+</div>
+</div>
+<p class="note" id="catalog-date">Данные каталога Xbox (США). Набор игр в других регионах может немного отличаться.</p>
+</section>
+
+<section class="wrap section" id="reviews" aria-labelledby="review-title">
+<div class="section-head">
+<div>
+<h2 id="review-title">Отзывы покупателей</h2>
+<p class="totals" id="ratings"></p>
+</div>
+<div class="controls" role="group" aria-label="Листать отзывы">
+<button class="round" id="review-prev" aria-label="Предыдущие отзывы" aria-controls="review-list" disabled><svg aria-hidden="true"><use href="#chev"/></svg></button>
+<button class="round" id="review-next" aria-label="Следующие отзывы" aria-controls="review-list" disabled><svg aria-hidden="true"><use href="#chev"/></svg></button>
+</div>
+</div>
+<div id="review-list" tabindex="0" role="region" aria-label="Последние отзывы о Game Pass Ultimate"></div>
+<div class="review-foot">
+<span id="freshness" role="status">Загружаем отзывы…</span>
+<a class="more" href="https://plati.market/itm/xbox-game-pass-ultimate-1-12-fast-mega-cheap-fast/5081832#reviews-tab" target="_blank" rel="noopener">Все отзывы на Plati.Market<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+</div>
+</section>
+
+<section class="wrap section" id="how" aria-labelledby="how-title">
+<h2 id="how-title">Как купить</h2>
+<ol class="steps">
+<li><h3>Проверь аккаунт</h3><p>Открой <a href="https://account.microsoft.com/services" target="_blank" rel="noopener">подписки Microsoft</a>. Если Game Pass ещё действует, дождись окончания или напиши нам до оплаты.</p></li>
+<li><h3>Оплати на Plati.Market</h3><p>Выбери в <a href="https://plati.market/itm/xbox-game-pass-ultimate-1-12-fast-mega-cheap-fast/5081832" target="_blank" rel="noopener">карточке товара</a> тот же срок и тип аккаунта, что и здесь. Проверь итоговую сумму с комиссией площадки.</p></li>
+<li><h3>Дождись подключения</h3><p>После оплаты открой переписку с продавцом в заказе. Подключение обычно занимает от 10 до 120 минут.</p></li>
+</ol>
+</section>
+
+<section class="wrap section faq" id="questions" aria-labelledby="faq-title">
+<div class="faq-side">
+<h2 id="faq-title">Вопросы</h2>
+<p>Не нашёл ответа — напиши. Отвечаем каждый день с 10:00 до 00:00 по Москве.</p>
+<p class="support-status" data-support hidden><span class="dot" data-support-dot></span><span data-support-text></span></p>
+<a class="btn ghost" href="https://t.me/patrickshop1" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#tg"/></svg>Написать в Telegram</a>
+</div>
+<div class="answers">
+<details><summary>На каких устройствах можно играть?</summary><p>Xbox Series X|S, Xbox One и ПК с Windows. Облачные игры доступны на совместимых устройствах в поддерживаемых регионах.</p></details>
+<details><summary>Подойдёт ли мой аккаунт?</summary><p>Подойдёт любой аккаунт Microsoft без активной подписки Game Pass. Если сомневаешься, <a href="https://t.me/patrickshop1" target="_blank" rel="noopener">напиши нам до оплаты</a>.</p></details>
+<details><summary>Чем отличаются «свой» и «новый» аккаунт?</summary><p>«Свой» — подписку подключаем на твой существующий аккаунт. «Новый» — продавец бесплатно регистрирует для тебя новый аккаунт Microsoft, на нём некоторые сроки дешевле.</p></details>
+<details><summary>Как проходит подключение?</summary><p>Подписку подключает продавец. Это услуга с доступом к аккаунту, а не ключ для самостоятельной активации. Перед оплатой прочитай условия в карточке товара. Не отправляй пароли и коды входа в Telegram — только в переписке заказа.</p></details>
+<details><summary>Сколько ждать активации?</summary><p>Обычно от 10 до 120 минут с начала обработки заказа. Если дольше — напиши продавцу в переписке заказа.</p></details>
+<details><summary>Где проверить срок подписки?</summary><p>Войди в аккаунт Microsoft и открой <a href="https://account.microsoft.com/services" target="_blank" rel="noopener">«Службы и подписки»</a>. Там видна дата окончания Game Pass Ultimate. Если срок не тот, напиши в чат заказа.</p></details>
+</div>
+</section>
+</main>
+
+<footer class="site-footer">
+<div class="wrap">
+<div class="foot-row">
+<a class="brand" href="#top"><img src="assets/brand.svg" alt="" width="29" height="22">PatrickShop</a>
+<a class="more" href="https://t.me/patrickshop1" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#tg"/></svg>@patrickshop1</a>
+</div>
+<p>PatrickShop — независимый продавец на Plati.Market, не связан с Microsoft. Xbox и Game Pass — товарные знаки Microsoft. <a href="https://www.xbox.com/en-US/xbox-game-pass" target="_blank" rel="noopener">Условия Game Pass</a></p>
+</div>
+</footer>
+
+<div class="buybar" id="buybar" inert>
+<div class="buybar-info"><span id="bar-term"></span><b id="bar-price"></b></div>
+<a class="btn primary" href="https://plati.market/itm/xbox-game-pass-ultimate-1-12-fast-mega-cheap-fast/5081832" target="_blank" rel="noopener">Купить<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+</div>
+</body>
+</html>

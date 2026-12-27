@@ -1,0 +1,66 @@
+# Updates the Game Pass catalog and publishes the site to GitHub Pages.
+# Runs on every push to main, twice a week on a schedule, and by hand
+# (Actions → "Каталог и публикация" → Run workflow).
+name: Каталог и публикация
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1,4" # Monday and Thursday, 09:00 Moscow time
+  workflow_dispatch:
+
+permissions:
+  contents: write # save the fresh catalog back to the repository
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # If Microsoft is unavailable, the step fails softly and the site is
+      # published with the catalog it already has.
+      - name: Обновить каталог Game Pass
+        continue-on-error: true
+        run: python3 tools/update-gamepass.py
+
+      - name: Сохранить каталог в репозитории
+        run: |
+          if [ -n "$(git status --porcelain -- data/gamepass.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/gamepass.json
+            git commit -m "Обновить каталог Game Pass"
+            git push
+          fi
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Собрать сайт
+        run: |
+          mkdir _site
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'tools' --exclude '_site' --exclude '*.md' ./ _site/
+          # Link previews (Telegram, VK) need the site's full address.
+          sed -i "s#https://patrickshop-xbox.maynfixx.chatgpt.site/#${{ steps.pages.outputs.base_url }}/#g" _site/index.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
