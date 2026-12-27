@@ -14,9 +14,10 @@ import pathlib
 import sys
 import time
 import urllib.request
-from datetime import date
+from datetime import datetime, timedelta, timezone
 
 MARKET, LANG = "US", "en-US"
+MOSCOW = timezone(timedelta(hours=3))  # the date shown on the site is Moscow time
 LISTS = {
     "console": "f6f1f99f-9b49-4ccd-b3bf-4d9767a77f5e",  # All console games
     "pc": "fdd9e2a7-0fee-49f6-ad69-4354098401ff",       # All PC games
@@ -71,7 +72,7 @@ def main():
     if len(lists["console"]) < 50 or len(lists["pc"]) < 50:
         sys.exit("Catalog looks incomplete, keeping the old file.")
     OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text(json.dumps({"updated": date.today().isoformat(), "market": MARKET, "games": games, **lists},
+    OUT.write_text(json.dumps({"updated": datetime.now(MOSCOW).date().isoformat(), "market": MARKET, "games": games, **lists},
                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Saved {OUT.name}: {len(games)} games, "
           + ", ".join(f"{name} {len(ids)}" for name, ids in lists.items()))
