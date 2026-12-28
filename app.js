@@ -111,3 +111,13 @@
   });
   hero.onpointerleave=()=>hero.style.setProperty('--shift','0px');
 })();
+
+// Step illustrations play once, when they are mostly on screen.
+(()=>{
+  const arts=document.querySelectorAll('.step-art');
+  if(!arts.length||!document.documentElement.classList.contains('motion'))return;
+  const seen=new IntersectionObserver(entries=>{
+    for(const e of entries)if(e.isIntersecting){e.target.classList.add('play');seen.unobserve(e.target)}
+  },{threshold:.6});
+  arts.forEach(a=>seen.observe(a));
+})();
