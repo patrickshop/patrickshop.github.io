@@ -115,21 +115,71 @@ function air(dt){
     for(let n=0;n<9;n++)dot(p.x+Math.cos(n*2.4)*p.t*26,p.y+Math.sin(n*2.4)*p.t*26,1.7*(1-p.t),'#b2f7ff');
   }
 }
-function shoal(dt){
-  for(const f of fish){
-    const base=(time*(20+f.s*4)+f.x+f.seed%2*w*.52+w*.2)%(w+320)-160;
-    const y=h*(.25+.49*(f.seed%2))+f.y+Math.sin(time*.7+f.x)*9-110*d;
-    const dx=base+f.dx-pointer.x,dy=y+f.dy-pointer.y,l=Math.hypot(dx,dy);
-    if(l<115&&l>1){f.dx+=dt*dx/l*170;f.dy+=dt*dy/l*170}
-    f.dx*=Math.exp(-dt*1.2);f.dy*=Math.exp(-dt*1.2);
-    ctx.save();ctx.translate(base+f.dx,y+f.dy);ctx.scale(f.s,f.s);
-    ctx.rotate(.07*Math.sin(time+f.seed)+f.dy*.004);
-    const tail=Math.sin(time*6+f.x)*3;
-    ctx.fillStyle='#061522bd';ctx.beginPath();ctx.moveTo(20,0);ctx.quadraticCurveTo(6,-11,-12,-1);
-    ctx.lineTo(-22+tail,-7);ctx.lineTo(-20+tail,0);ctx.lineTo(-22+tail,7);ctx.lineTo(-12,1);
-    ctx.quadraticCurveTo(4,11,20,0);ctx.fill();
-    ctx.strokeStyle='#7ed6d840';ctx.beginPath();ctx.moveTo(15,-2);ctx.quadraticCurveTo(3,-7,-9,-1);ctx.stroke();ctx.restore();
+// Shapes are built around a bending spine: nose at t=0, tail at t=1, half-heights from a profile.
+function spinePoints(len,seg,prof,bend){
+  const up=[],down=[];
+  for(let i=0;i<=seg;i++){const t=i/seg,x=len*(.5-t),y=bend(t),[a,b]=prof(t);up.push(x,y-a);down.unshift(x,y+b)}
+  return {up,all:up.concat(down)};
+}
+function smooth(g,p,closed=true){
+  const n=p.length/2;g.beginPath();
+  if(closed){g.moveTo((p[0]+p[2*n-2])/2,(p[1]+p[2*n-1])/2);for(let i=0;i<n;i++){const j=(i+1)%n;g.quadraticCurveTo(p[2*i],p[2*i+1],(p[2*i]+p[2*j])/2,(p[2*i+1]+p[2*j+1])/2)}g.closePath()}
+  else{g.moveTo(p[0],p[1]);for(let i=1;i<n-1;i++)g.quadraticCurveTo(p[2*i],p[2*i+1],(p[2*i]+p[2*i+2])/2,(p[2*i+1]+p[2*i+3])/2);g.lineTo(p[2*n-2],p[2*n-1])}
+}
+const nosed=(t,at)=>t<at?Math.sqrt(1-((at-t)/at)**2):1;
+// One fish, drawn properly once per tail phase; the schools then stamp these frames.
+function drawFish(g,len,phase,c){
+  const prof=t=>{const e=Math.pow(nosed(t,.34),.8)*(t<.34?1:1-.9*Math.pow((t-.34)/.66,.9));return [len*c.h*e,len*c.h*1.08*e]};
+  const bend=t=>len*.07*t*t*Math.sin(phase-t*2.6);
+  const {up,all}=spinePoints(len,16,prof,bend);
+  const tx=-len/2,ty=bend(1),ang=Math.atan2(-(ty-bend(.9)),len*.1);
+  g.fillStyle=c.fin;
+  // tail
+  g.save();g.translate(tx,ty);g.rotate(ang+.35*Math.sin(phase-3.2));
+  g.beginPath();g.moveTo(len*.03,-len*.04);g.quadraticCurveTo(-len*.12,-len*.09,-len*.26,-len*.2);g.quadraticCurveTo(-len*.19,-len*.06,-len*.16,0);
+  g.quadraticCurveTo(-len*.19,len*.06,-len*.26,len*.2);g.quadraticCurveTo(-len*.12,len*.09,len*.03,len*.04);g.fill();g.restore();
+  // dorsal and pelvic fins
+  const at=t=>[len*(.5-t),bend(t),...prof(t)];
+  {const [x0,y0,a0]=at(.3),[x1,y1,a1]=at(.48),[x2,y2,a2]=at(.62);
+   g.beginPath();g.moveTo(x0,y0-a0*.8);g.quadraticCurveTo(x1+len*.02,y1-a1-len*c.fh,x2,y2-a2*.7);g.closePath();g.fill();}
+  {const [x0,y0,,b0]=at(.34),[x1,y1,,b1]=at(.46);
+   g.beginPath();g.moveTo(x0,y0+b0*.8);g.quadraticCurveTo(x1-len*.02,y1+b1+len*c.fh*.6,x1+len*.04,y1+b1*.6);g.closePath();g.fill();}
+  // body: dark back, pale belly
+  const body=g.createLinearGradient(0,-len*c.h,0,len*c.h);
+  body.addColorStop(0,c.top);body.addColorStop(.55,c.mid);body.addColorStop(1,c.belly);
+  smooth(g,all);g.fillStyle=body;g.fill();
+  // lateral line, gill and eye
+  g.lineWidth=Math.max(.5,len*.018);g.strokeStyle=c.line;
+  const line=[];for(let t=.14;t<=.86;t+=.06){const [x,y,a]=at(t);line.push(x,y-a*.12)}
+  smooth(g,line,false);g.stroke();
+  {const [x,y,a,b]=at(.22);g.beginPath();g.moveTo(x+len*.01,y-a*.7);g.quadraticCurveTo(x-len*.035,y,x+len*.01,y+b*.7);g.strokeStyle=c.gill;g.stroke();}
+  {const [x,y,a]=at(.1);g.fillStyle=c.eye;g.beginPath();g.arc(x,y-a*.25,len*.028,0,tau);g.fill();
+   g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(x+len*.008,y-a*.32,len*.009,0,tau);g.fill();}
+  g.lineWidth=Math.max(.5,len*.012);g.strokeStyle=c.rim;smooth(g,up.slice(4,up.length-6),false);g.stroke();
+}
+function fishFrames(len,c,n=12){
+  const W=Math.ceil(len*1.35),H=Math.ceil(len*.72),k=2,frames=[];
+  for(let f=0;f<n;f++){
+    const cv=document.createElement('canvas');cv.width=W*k;cv.height=H*k;
+    const g=cv.getContext('2d');g.scale(k,k);g.translate(W*.42,H/2);drawFish(g,len,f/n*tau,c);frames.push(cv);
   }
+  return {frames,W,H,n};
+}
+const darkFish=fishFrames(46,{h:.15,fh:.12,top:'#0a2232',mid:'#1b4556',belly:'#3f7280',fin:'rgba(28,70,88,.7)',line:'rgba(150,215,225,.12)',gill:'rgba(150,215,225,.1)',eye:'#02090f',rim:'rgba(170,235,245,.28)'});
+const silverFish=fishFrames(16,{h:.14,fh:.08,top:'#2f5162',mid:'#a3c7d2',belly:'#e4f2f5',fin:'rgba(150,195,210,.55)',line:'rgba(255,255,255,.4)',gill:'rgba(40,70,85,.35)',eye:'#05121a',rim:'rgba(230,250,255,.4)'});
+function stamp(set,x,y,angle,scale,flip,phase){
+  const f=set.frames[((Math.floor(phase/tau*set.n)%set.n)+set.n)%set.n];
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale*flip,scale);
+  ctx.drawImage(f,-set.W*.42,-set.H/2,set.W,set.H);ctx.restore();
+}
+function shoal(){
+  ctx.globalAlpha=wet*.62;
+  for(const f of fish){
+    const x=(time*(20+f.s*4)+f.x+f.seed%2*w*.52+w*.2)%(w+320)-160;
+    const y=h*(.25+.49*(f.seed%2))+f.y+Math.sin(time*.7+f.x)*9-110*d;
+    stamp(darkFish,x,y,.07*Math.sin(time+f.seed)+.08*Math.cos(time*.7+f.x),f.s,1,time*(5.5+f.s)+f.seed);
+  }
+  ctx.globalAlpha=wet;
 }
 function jelly(x,y,r,s){
   ctx.save();ctx.translate(x,y);
@@ -148,44 +198,101 @@ function jelly(x,y,r,s){
   }
   ctx.restore();
 }
-const whale=new Path2D('M0 10Q-9 -24 42 -27Q95 -34 147 -9Q181 2 219 -9Q211 -21 191 -32Q210 -33 229 -16Q246 -33 270 -30Q242 -17 235 -7Q179 23 105 27Q100 43 65 54L78 28Q10 30 0 10');
-function distant(){
-  const cycle=(time+10)%72;
-  if(cycle<31){
-    ctx.save();ctx.translate((w+720)*(1-cycle/31)-650,h*.57-d*105);
-    const scale=Math.min(2.4,w/370);ctx.scale(scale,scale);ctx.rotate(.06*Math.sin(time*.4));
-    ctx.fillStyle='#0010264d';ctx.fill(whale);ctx.restore();
-  }
-  manta();turtle();school();angler();
+// Humpback far away: bending body, long pectoral fins, throat pleats and flukes.
+const whaleProf=t=>{const e=nosed(t,.18)*(t<.18?1:1-.93*Math.pow((t-.18)/.82,1.6));return [27*e,33*e]};
+function fin(shape,x,y,angle,fill){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.fillStyle=fill;ctx.fill(shape);ctx.restore()}
+const whaleFin=new Path2D('M0 -5C30 -10 70 -7 100 3C86 6 80 4 74 7C60 9 30 10 0 6Z');
+const fluke=new Path2D('M0 -4C10 -6 26 -14 46 -21C40 -11 35 -5 30 0C35 5 40 11 46 19C26 13 10 6 0 4Z');
+function whale(){
+  const cycle=(time+10)%72;if(cycle>=31)return;
+  const s=Math.min(2.2,w/420),len=300,ph=time*1.05;
+  const bend=t=>9*t*t*Math.sin(ph-t*2.4);
+  ctx.save();ctx.translate((w+720)*(1-cycle/31)-650+150*s,h*.57-d*105);ctx.scale(-s,s);ctx.rotate(-.04*Math.sin(time*.4));
+  const at=t=>[len*(.5-t),bend(t),...whaleProf(t)];
+  const [fx,fy,,fb]=at(.27),sway=.12*Math.sin(time*.6);
+  fin(whaleFin,fx-4,fy+fb*.42,Math.PI-.3+sway,'rgba(3,14,26,.2)');
+  const {up,all}=spinePoints(len,30,whaleProf,bend);
+  const [ex,ey]=at(1),ang=Math.atan2(ey-bend(.95),-len*.05);
+  ctx.save();ctx.translate(ex,ey);ctx.rotate(ang+.3*Math.sin(ph-3));
+  const fg=ctx.createLinearGradient(0,-20,0,20);fg.addColorStop(0,'rgba(40,90,114,.32)');fg.addColorStop(1,'rgba(4,16,30,.34)');
+  ctx.fillStyle=fg;ctx.fill(fluke);ctx.restore();
+  const g=ctx.createLinearGradient(0,-30,0,36);
+  g.addColorStop(0,'rgba(48,100,124,.34)');g.addColorStop(.45,'rgba(12,40,60,.36)');g.addColorStop(1,'rgba(3,14,28,.34)');
+  smooth(ctx,all);ctx.fillStyle=g;ctx.fill();
+  ctx.lineWidth=1.2;ctx.strokeStyle='rgba(160,225,240,.07)';
+  for(let k=0;k<5;k++){const p=[];for(let t=.03;t<=.42;t+=.05){const [x,y,,b]=at(t);p.push(x,y+b*(.38+k*.12))}smooth(ctx,p,false);ctx.stroke()}
+  {const rim=ctx.createLinearGradient(150,0,-130,0);rim.addColorStop(0,'rgba(170,232,245,.2)');rim.addColorStop(.6,'rgba(170,232,245,.1)');rim.addColorStop(1,'rgba(170,232,245,0)');
+  ctx.lineWidth=1.6;ctx.strokeStyle=rim;smooth(ctx,up.slice(2,up.length-4),false);ctx.stroke();}
+  // small knobs on the head and the dorsal hump
+  ctx.fillStyle='rgba(150,215,230,.08)';
+  for(let t=.03;t<.15;t+=.025){const [x,y,a]=at(t);ctx.beginPath();ctx.arc(x,y-a*.92,1.6,0,tau);ctx.fill()}
+  {const [x,y,a]=at(.64);ctx.beginPath();ctx.moveTo(x+14,y-a*.95);ctx.quadraticCurveTo(x,y-a-8,x-10,y-a*.9);ctx.fillStyle='rgba(20,56,76,.34)';ctx.fill()}
+  {const [x,y,,b]=at(.13);ctx.fillStyle='rgba(190,235,245,.22)';ctx.beginPath();ctx.arc(x,y+b*.22,2,0,tau);ctx.fill()}
+  fin(whaleFin,fx,fy+fb*.55,Math.PI-.62+sway,'rgba(18,52,72,.36)');
+  ctx.restore();
 }
-// Manta ray gliding across mid water, wings slowly beating.
+function distant(){whale();manta();turtle();school();angler()}
+// Manta ray from above: swept wings that curl as they beat, cephalic fins, pale shoulder marks.
 function manta(){
   const c=(time+30)%64;if(c>36)return;
   const k=c/36,x=-200+(w+400)*k,y=h*(.42+.08*Math.sin(time*.23))-d*90,beat=Math.sin(time*1.3);
-  const s=Math.min(1.5,w/900)*(.9+.1*Math.cos(time*1.3)),span=62*(.82+.18*beat);
+  const s=Math.min(1.5,w/900),S=84*(.84+.16*beat),tip=-16+beat*7;
   ctx.save();ctx.translate(x,y);ctx.rotate(.05*Math.sin(time*.5));ctx.scale(s,s);
-  ctx.fillStyle='rgba(2,18,36,.32)';ctx.beginPath();
-  ctx.moveTo(52,-6);ctx.lineTo(60,-12);ctx.lineTo(56,-2);ctx.lineTo(56,2);ctx.lineTo(60,12);ctx.lineTo(52,6);
-  ctx.quadraticCurveTo(20,span*.35,-24,span+beat*6);ctx.quadraticCurveTo(-14,span*.4,-34,8);
-  ctx.lineTo(-120,1);ctx.lineTo(-34,-8);
-  ctx.quadraticCurveTo(-14,-span*.4,-24,-span-beat*6);ctx.quadraticCurveTo(20,-span*.35,52,-6);ctx.fill();
+  // whip tail
+  ctx.beginPath();ctx.moveTo(-40,0);
+  for(let i=1;i<=10;i++)ctx.lineTo(-40-i*8,Math.sin(time*1.6-i*.5)*i*.5);
+  ctx.strokeStyle='rgba(4,20,36,.3)';ctx.lineWidth=2;ctx.stroke();
+  const p=new Path2D();
+  p.moveTo(43,0);p.lineTo(45,-5);p.quadraticCurveTo(54,-6,55,-10);p.quadraticCurveTo(50,-13,41,-12);
+  p.bezierCurveTo(30,-S*.5,6,-S*.92,tip,-S);p.bezierCurveTo(-14,-S*.7,-22,-S*.3,-36,-10);p.quadraticCurveTo(-41,-6,-44,-3);
+  p.lineTo(-44,3);p.quadraticCurveTo(-41,6,-36,10);p.bezierCurveTo(-22,S*.3,-14,S*.7,tip,S);p.bezierCurveTo(6,S*.92,30,S*.5,41,12);
+  p.quadraticCurveTo(50,13,55,10);p.quadraticCurveTo(54,6,45,5);p.closePath();
+  const g=ctx.createRadialGradient(10,0,4,0,0,S*1.05);
+  g.addColorStop(0,'rgba(34,78,104,.42)');g.addColorStop(.6,'rgba(8,32,52,.38)');g.addColorStop(1,'rgba(2,14,28,.34)');
+  ctx.fillStyle=g;ctx.fill(p);
+  ctx.save();ctx.clip(p);
+  // light catches the wing that is rising
+  const lit=ctx.createLinearGradient(0,-S,0,S);
+  lit.addColorStop(0,'rgba(140,220,240,'+(.05+.05*beat).toFixed(3)+')');lit.addColorStop(.5,'rgba(140,220,240,0)');lit.addColorStop(1,'rgba(140,220,240,'+(.05-.03*beat).toFixed(3)+')');
+  ctx.fillStyle=lit;ctx.fillRect(-60,-S-10,130,2*S+20);
+  ctx.strokeStyle='rgba(210,240,245,.035)';ctx.lineWidth=7;ctx.lineCap='round';
+  for(const sg of [-1,1]){ctx.beginPath();ctx.moveTo(28,sg*10);ctx.quadraticCurveTo(12,sg*24,-4,sg*30);ctx.stroke()}
+  ctx.restore();ctx.lineCap='butt';
+  ctx.strokeStyle='rgba(170,230,245,.13)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(41,-12);ctx.bezierCurveTo(30,-S*.5,6,-S*.92,tip,-S);ctx.moveTo(41,12);ctx.bezierCurveTo(30,S*.5,6,S*.92,tip,S);ctx.stroke();
+  ctx.strokeStyle='rgba(150,215,230,.08)';ctx.beginPath();ctx.moveTo(38,0);ctx.lineTo(-38,0);ctx.stroke();
   ctx.restore();
 }
-// Sea turtle paddling the other way, closer to the surface.
+// Sea turtle paddling the other way: domed shell with scutes, beaked head, sweeping flippers.
+const shell=new Path2D('M-36 5C-33 -17 -4 -24 18 -18C30 -14 37 -6 38 2C20 9 -14 11 -36 5Z');
+const flipper=new Path2D('M0 -6C12 -11 28 -10 42 -3C44 -1 43 1 40 1C28 4 14 8 0 6Z');
+const rearFlipper=new Path2D('M0 -4C8 -6 16 -4 22 0C15 4 8 5 0 4Z');
+const turtleHead=new Path2D('M30 -3C36 -9 46 -9 52 -6C57 -4 59 -1 58 1C55 4 49 5 44 4C38 4 33 4 29 4Z');
 function turtle(){
   const c=(time+4)%58;if(c>30)return;
-  const x=w+120-(w+240)*c/30,y=h*(.3+.05*Math.sin(time*.4))-d*60,f=Math.sin(time*1.7);
-  ctx.save();ctx.translate(x,y);ctx.scale(-Math.min(1.25,w/1000),Math.min(1.25,w/1000));
-  ctx.fillStyle='rgba(6,32,40,.36)';
-  ctx.save();ctx.translate(14,6);ctx.rotate(.5+f*.55);ctx.beginPath();ctx.ellipse(0,15,6,20,0,0,tau);ctx.fill();ctx.restore();
-  ctx.save();ctx.translate(-22,8);ctx.rotate(.9-f*.3);ctx.beginPath();ctx.ellipse(0,7,4,10,0,0,tau);ctx.fill();ctx.restore();
-  ctx.beginPath();ctx.ellipse(0,0,34,17,0,0,tau);ctx.fill();
-  ctx.beginPath();ctx.ellipse(40,2,10,7,.2,0,tau);ctx.fill();
-  ctx.strokeStyle='rgba(120,200,190,.1)';ctx.lineWidth=1;ctx.beginPath();
-  ctx.moveTo(-26,-4);ctx.quadraticCurveTo(0,-20,26,-4);ctx.moveTo(-10,-14);ctx.lineTo(-6,2);ctx.moveTo(10,-14);ctx.lineTo(6,2);ctx.stroke();
+  const x=w+120-(w+240)*c/30,y=h*(.3+.05*Math.sin(time*.4))-d*60,f=Math.sin(time*1.4),z=Math.min(1.25,w/1000);
+  ctx.save();ctx.translate(x,y);ctx.scale(-z,z);ctx.rotate(.04*Math.sin(time*.7));
+  fin(flipper,14,3,2.85+f*.3,'rgba(3,18,24,.3)');
+  fin(rearFlipper,-30,4,2.95-f*.15,'rgba(3,18,24,.3)');
+  const sk=ctx.createLinearGradient(0,-9,0,5);sk.addColorStop(0,'rgba(58,98,92,.4)');sk.addColorStop(1,'rgba(8,30,36,.4)');
+  ctx.fillStyle=sk;ctx.fill(turtleHead);
+  ctx.fillStyle='rgba(190,230,220,.25)';ctx.beginPath();ctx.arc(48,-3,1.4,0,tau);ctx.fill();
+  const g=ctx.createLinearGradient(0,-22,0,9);
+  g.addColorStop(0,'rgba(74,116,100,.44)');g.addColorStop(.6,'rgba(22,56,58,.42)');g.addColorStop(1,'rgba(6,24,30,.42)');
+  ctx.fillStyle=g;ctx.fill(shell);
+  ctx.save();ctx.clip(shell);ctx.strokeStyle='rgba(170,225,205,.12)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(-30,-2);ctx.bezierCurveTo(-18,-13,12,-15,32,-3);
+  for(const sx of [-18,-4,10,23]){ctx.moveTo(sx,-20);ctx.quadraticCurveTo(sx-3,-10,sx+1,-1)}
+  ctx.moveTo(-34,3);ctx.bezierCurveTo(-10,7,16,6,37,1);
+  for(let sx=-30;sx<36;sx+=7){ctx.moveTo(sx,4.5-Math.abs(sx)*.04);ctx.lineTo(sx+1,8)}
+  ctx.stroke();ctx.restore();
+  ctx.strokeStyle='rgba(180,235,215,.16)';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(-34,2);ctx.bezierCurveTo(-31,-17,-4,-24,18,-18);ctx.quadraticCurveTo(31,-14,37,-4);ctx.stroke();
+  fin(flipper,18,5,2.6-f*.35,'rgba(16,46,48,.42)');
+  fin(rearFlipper,-27,6,2.8+f*.18,'rgba(16,46,48,.42)');
   ctx.restore();
 }
-// A tight school of small silver fish; single fish catch the light.
+// A tight school of small silver fish; they flash softly as they turn.
 const silver=Array.from({length:42},(_,i)=>({ox:(i%9)*15+rand()*8,oy:Math.floor(i/9)*11+rand()*6,p:rand()*tau}));
 function school(){
   const c=(time+18)%46;if(c>28)return;
@@ -193,22 +300,39 @@ function school(){
   const cs=Math.cos(turn),sn=Math.sin(turn);
   for(const f of silver){
     const ox=f.ox-70+Math.sin(time*1.1+f.p)*5,oy=f.oy-25+Math.sin(time*1.7+f.p)*3;
-    const x=lx+ox*cs-oy*sn,y=ly+ox*sn+oy*cs,wig=Math.sin(time*9+f.p)*1.2;
-    ctx.fillStyle='rgba(160,214,228,.18)';ctx.beginPath();ctx.ellipse(x,y,5.5,1.9,turn,0,tau);ctx.fill();
-    ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x-9,y-2.5+wig);ctx.lineTo(x-9,y+2.5+wig);ctx.fill();
+    const x=lx+ox*cs-oy*sn,y=ly+ox*sn+oy*cs;
+    ctx.globalAlpha=wet*(.2+.1*Math.max(0,Math.sin(time*.9+f.p*2)));
+    stamp(silverFish,x,y,turn+.1*Math.sin(time*1.3+f.p),.85,1,time*9+f.p*3);
   }
+  ctx.globalAlpha=wet;
 }
-// Deep water: an anglerfish, almost invisible except for its lure.
+// Deep water: an anglerfish, lit only by its own lure.
+const anglerBody=new Path2D('M27 -3C25 -26 -4 -32 -22 -20C-32 -13 -40 -6 -48 -3L-68 -16C-64 -6 -64 6 -68 17L-48 3C-38 12 -20 26 4 23C18 21 30 14 35 4L24 2Z');
 function angler(){
   const deep=clamp((d-.5)/.3);if(!deep)return;
   const x=w*(.18+.64*(.5+.5*Math.sin(time*.05))),y=h*(.58+.06*Math.sin(time*.31));
-  const dir=Math.cos(time*.05)>0?1:-1,pulse=.3+.12*Math.sin(time*1.4);
+  const dir=Math.cos(time*.05)>0?1:-1,pulse=.3+.12*Math.sin(time*1.4),bob=Math.sin(time*.9)*3;
+  const lx=48+bob*.4,ly=-34+bob;
   ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.globalAlpha=deep;
-  ctx.fillStyle='rgba(1,8,16,.9)';ctx.beginPath();
-  ctx.moveTo(30,4);ctx.quadraticCurveTo(26,-26,-10,-20);ctx.quadraticCurveTo(-34,-14,-44,0);ctx.lineTo(-64,-14);ctx.lineTo(-60,6);ctx.lineTo(-64,22);ctx.lineTo(-44,8);ctx.quadraticCurveTo(-20,26,14,18);ctx.lineTo(30,4);ctx.fill();
-  ctx.strokeStyle='rgba(120,220,210,.25)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(6,-20);ctx.quadraticCurveTo(26,-52,46,-30);ctx.stroke();
+  // fins
+  ctx.fillStyle='rgba(2,10,18,.85)';
+  ctx.beginPath();ctx.moveTo(-14,-24);ctx.lineTo(-20,-34);ctx.lineTo(-24,-23);ctx.lineTo(-30,-30);ctx.lineTo(-32,-17);ctx.fill();
+  ctx.beginPath();ctx.moveTo(-8,8);ctx.quadraticCurveTo(-24,14+Math.sin(time*2)*3,-20,24);ctx.quadraticCurveTo(-12,18,-4,14);ctx.fill();
+  const g=ctx.createLinearGradient(0,-30,0,24);g.addColorStop(0,'rgba(10,26,36,.95)');g.addColorStop(1,'rgba(1,6,12,.95)');
+  ctx.fillStyle=g;ctx.fill(anglerBody);
+  // the lure's light on the face
+  ctx.save();ctx.clip(anglerBody);ctx.globalCompositeOperation='lighter';
+  const l=ctx.createRadialGradient(lx,ly,2,lx,ly,70);l.addColorStop(0,'rgba(110,230,210,'+(.6*pulse).toFixed(3)+')');l.addColorStop(1,'rgba(110,230,210,0)');
+  ctx.fillStyle=l;ctx.fillRect(-70,-40,110,70);ctx.restore();
+  // teeth, eye
+  ctx.fillStyle='rgba(200,235,230,.28)';
+  ctx.fillStyle='rgba(200,235,230,.22)';
+  for(const [tx,ty,l] of [[25,-2,6],[28.5,-1,4],[32,0,5.5],[27,3,-5],[30.5,3.5,-3.5],[33.5,3,-4.5]]){ctx.beginPath();ctx.moveTo(tx-1,ty);ctx.lineTo(tx+.3,ty+l);ctx.lineTo(tx+1.1,ty);ctx.fill()}
+  ctx.fillStyle='rgba(160,230,220,.18)';ctx.beginPath();ctx.arc(11,-13,3.4,0,tau);ctx.fill();ctx.fillStyle='rgba(1,6,10,.95)';ctx.beginPath();ctx.arc(11.6,-13,1.7,0,tau);ctx.fill();
+  ctx.strokeStyle='rgba(120,220,210,'+(.25*pulse).toFixed(3)+')';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-20,-20);ctx.bezierCurveTo(-4,-31,20,-28,27,-4);ctx.stroke();
+  ctx.strokeStyle='rgba(120,220,210,.28)';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(8,-26);ctx.quadraticCurveTo(24,-58,lx,ly);ctx.stroke();
   ctx.globalCompositeOperation='lighter';ctx.globalAlpha=deep*pulse;
-  ctx.drawImage(glowSprite,46-26,-30-26,52,52);ctx.drawImage(glowSprite,46-6,-30-6,12,12);
+  ctx.drawImage(glowSprite,lx-26,ly-26,52,52);ctx.drawImage(glowSprite,lx-6,ly-6,12,12);
   ctx.restore();
 }
 function paint(dt){
@@ -259,7 +383,7 @@ function paint(dt){
     ctx.globalCompositeOperation='source-over';
   }
 
-  distant();shoal(dt);
+  distant();shoal();
   ctx.globalAlpha=wet*.45;
   for(const f of pod)jelly(w*f.x,h+120-((time*9+f.y*(h+260)+d*300)%(h+260)),f.r,f.y*20);
 
@@ -312,39 +436,4 @@ resize();resume();
 document.addEventListener('visibilitychange',resume);
 reduced.addEventListener('change',resume);
 
-document.addEventListener('pointerover',e=>{
-  const btn=e.target.closest('.btn,.round,[data-term]');
-  if(!btn||reduced.matches||btn.contains(e.relatedTarget))return;
-  const r=btn.getBoundingClientRect();
-  const ripple=document.createElement('i');
-  ripple.className='water-ring';ripple.style.left=e.clientX-r.left+'px';ripple.style.top=e.clientY-r.top+'px';
-  btn.append(ripple);ripple.animate([{opacity:.85,transform:'scale(.1)'},{opacity:0,transform:'scale(1.5)'}],{duration:580,easing:'ease-out'}).onfinish=()=>ripple.remove();
-});
-for(const side of ['left','right']){
-  const reef=document.createElement('div');reef.className='reef '+side;bed.append(reef);
-  for(let n=0;n<16;n++){
-    const blade=document.createElement('i');reef.append(blade);
-    blade.style.cssText='left:'+rand()*100+'%;height:'+(20+rand()*80)+'%;animation-delay:-'+rand()*6+'s;rotate:'+(rand()*54-27)+'deg';
-  }
-}
-if(!winter)return;
-const tree=$('.sea-tree');
-const treeCtx=tree.getContext('2d');
-const bulbs=[];
-for(let n=0;n<4700;n++){
-  const p=rand(),r=(rand()-.5)*208*p;
-  const x=120+r,y=25+p*265+Math.abs(r)*.33;
-  treeCtx.beginPath();treeCtx.moveTo(x,y);treeCtx.lineTo(x+r*.16,y+rand()*12+4);
-  treeCtx.strokeStyle=['#07312f','#0a433c','#145052','#082a36','#266662'][n%5];treeCtx.lineWidth=1+rand()*2;treeCtx.stroke();
-}
-for(let n=0;n<100;n++){
-  const p=.1+n/115;
-  bulbs.push([120+Math.cos(n*.48)*p*105,23+p*286+Math.sin(n*.48)*11]);
-}
-for(const [x,y] of bulbs){
-  treeCtx.shadowBlur=14;treeCtx.shadowColor='#ffad44';
-  treeCtx.fillStyle=rand()<.8?'#fff0ae':'#ff7765';
-  treeCtx.beginPath();treeCtx.arc(x,y,1+rand()*1.7,0,tau);treeCtx.fill();
-}
-treeCtx.fillStyle='#ffdb81';treeCtx.font='38px serif';treeCtx.fillText('★',103,38);
 })();

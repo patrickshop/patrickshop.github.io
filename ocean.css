@@ -21,18 +21,9 @@ main::before{display:none}
 .depth{position:fixed;z-index:3;right:12px;top:44%;font-size:11px;letter-spacing:.08em;font-weight:700;color:#abe7f8;pointer-events:none;text-align:right;opacity:var(--submerged);font-variant-numeric:tabular-nums}
 .depth::before{content:"";display:block;width:12px;height:110px;margin:0 0 8px auto;background:repeating-linear-gradient(#a0e3ff70 0 1px,transparent 1px 10px)}
 .depth::after{content:"";position:absolute;top:calc(var(--depth)*108px);right:0;width:19px;height:2px;background:#a0f8ff;box-shadow:0 0 6px #00bfff}
-.seabed{position:relative;isolation:isolate;aspect-ratio:2.5;overflow:hidden;background:url(assets/seabed.webp) center/100% 100%;mask-image:linear-gradient(transparent,#000 26%,#000 92%,transparent)}
-.seabed::before{position:absolute;content:"";inset:0;background:radial-gradient(ellipse at 72% 68%,#f5952b40,transparent 23%),linear-gradient(transparent 62%,#02233b33 85%,#031322)}
-.lost-pad{position:absolute;left:25%;bottom:10%;width:17%;aspect-ratio:1.55;background:url(assets/controllers.webp) center bottom/100% auto;clip-path:polygon(12% 100%,14% 63%,26% 12%,32% 5%,39% 4%,43% 7%,69% 5%,73% 2%,81% 5%,88% 18%,91% 100%);transform:rotate(-12deg);mask-image:linear-gradient(black 52%,transparent 82%);filter:grayscale(.8) sepia(.35) hue-rotate(135deg) brightness(.78);opacity:.89}
-.sea-tree{position:absolute;bottom:11%;left:61%;width:18%;filter:drop-shadow(0 0 26px #ffbc5626)}
-.seabed button svg{width:100%;height:auto;stroke:none}
-.seabed button:hover{transform:scale(1.09) translateY(-4px)}
-.reef{position:absolute;bottom:4%;width:17%;height:41%;pointer-events:none}
-.reef.left{left:-3%}.reef.right{right:-2%}
-.reef i{position:absolute;bottom:0;width:7%;transform-origin:50% 100%;background:linear-gradient(#216b69,#063448 58%,#011427);border-radius:100% 0 92% 8%;opacity:.85}
-.reef i::before{content:'';position:absolute;top:8%;width:4px;height:4px;border-radius:100%;background:#ffe5a0;box-shadow:0 0 8px 3px #ffbc5580}
+.seabed{position:relative;isolation:isolate;aspect-ratio:2.6;max-height:680px;width:100%;overflow:hidden;mask-image:linear-gradient(transparent,#000 24%)}
+.bed-art{position:absolute;inset:0;width:100%;height:100%;display:block}
 .btn:not(.dismiss),#terms button,.round:not(.dismiss){position:relative}
-.water-ring{position:absolute;width:60px;height:36px;border:1px solid #b1faff80;box-shadow:inset 0 0 8px #a5eaff47;translate:-50% -50%;border-radius:50%;pointer-events:none}
 @media(min-width:641px){
  .hero{padding-bottom:clamp(112px,9vw,155px)}
  .scene-controls{bottom:clamp(60px,5vw,98px)}
@@ -44,32 +35,24 @@ main::before{display:none}
  #prices{padding-top:12px}
  .hero{padding-bottom:82px}
  .scene-controls{bottom:29px}
+ .seabed{aspect-ratio:auto;height:300px}
  .dive-title{width:100%;justify-content:space-between}
  .dive-title h2{font-size:clamp(1.35rem,6.3vw,1.8rem)}
  .return-offer{gap:10px}
  .return-offer a{margin-top:14px}
- .seabed{height:270px;aspect-ratio:auto;background-size:cover}
- .sea-tree{width:32%;left:59%;bottom:14%}
- .lost-pad{left:15%;width:30%;bottom:12%}
  .depth{right:1px;font-size:9px}
 }
 @media(prefers-reduced-motion:no-preference){
- .seabed.near .reef i{animation:sway 4.5s ease-in-out infinite alternate}
- .seabed.near .sea-tree{animation:lit-tree 3s ease-in-out infinite alternate}
- @keyframes sway{to{transform:skewX(13deg) rotate(7deg)}}
- @keyframes lit-tree{to{filter:drop-shadow(0 0 18px #ffbd553f) brightness(1.26)}}
  @keyframes tide{from{clip-path:ellipse(130% 0% at 25% 0)}to{clip-path:ellipse(180% 160% at 70% 0)}}
  ::view-transition-new(root){animation:tide .57s cubic-bezier(.25,.75,.32,1)}
 }
 .hero{mask-image:linear-gradient(black calc(100% - 55px),transparent)}
 .ice-line{background-image:linear-gradient(180deg,#061320 0%,transparent 31%),url(assets/ice.webp);z-index:0;pointer-events:none}
 #prices,.inner main>.section:first-of-type{z-index:1}
-.lost-pad{bottom:6%;transform:rotate(-17deg);filter:grayscale(.77) sepia(.36) hue-rotate(140deg) brightness(.98);mask-image:linear-gradient(16deg,transparent 28%,#0006 31%,black 37%)}
 @media(max-width:640px){
  .hero{mask-image:linear-gradient(black calc(100% - 30px),transparent)}
 }
-.open-sea :is(.greeting,.lights,.sea-tree,#snow,#how-title::after,.summary::after,.reef i::before){display:none}
+.open-sea :is(.greeting,.lights,#snow,#how-title::after,.summary::after){display:none}
 .open-sea .ice-line{background:radial-gradient(ellipse 75% 5% at 50% 30%,#5eddef69,transparent),linear-gradient(180deg,#061320 12%,#2283a3 32%,#0d4863 38%,transparent 99%)}
 .open-sea .steps li::before{background:linear-gradient(90deg,#4cdbd1,#1b638e)}
-.open-sea .seabed::before{background:linear-gradient(transparent 62%,#02233b33 85%,#031322)}
 .open-sea .return-offer{margin-bottom:40px}

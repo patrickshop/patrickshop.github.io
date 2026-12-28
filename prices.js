@@ -229,7 +229,7 @@ function paint(pulse=false){
   $('pass-term').textContent=title(selection).replace(' от Microsoft','');
   $('pass-kind').textContent='Game Pass Ultimate · '+(create?'с регистрацией':accountName(kind).toLowerCase());
   const label=title(selection)+' · '+accountName(kind)+(create?' с бесплатной регистрацией Microsoft':'');
-  window.shopOffer.save({id:selection.id,create,label});
+  window.shopOffer.save({id:selection.id,create,label,n:selection.n,bonus:selection.bonus,account:kind,price:selection.price});
   showPrice(selection.price,pulse);
   const total=selection.n+selection.bonus,end=new Date();
   const day=end.getDate();end.setMonth(end.getMonth()+total);

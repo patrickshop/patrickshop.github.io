@@ -9,7 +9,18 @@
   function loadChoice(){
     try{return JSON.parse(sessionStorage.getItem(offerKey))||{}}catch{return {}}
   }
+  // The how-to page shows schematic Plati.Market screens; they carry the visitor's own term and price.
+  function fillMock(choice){
+    const mocks=document.querySelectorAll('[data-mock-term]');
+    if(!mocks.length||!choice.n)return;
+    const n=choice.n,word=n===1?'МЕСЯЦ':n<5?'МЕСЯЦА':'МЕСЯЦЕВ';
+    const term=n+' '+word+(choice.bonus?' + 1 БОНУСНЫЙ МЕСЯЦ':'')+' Ultimate ('+(choice.account==='new'?'НОВЫЙ аккаунт':'Любой аккаунт без активной подписки')+')';
+    mocks.forEach(m=>m.textContent=term);
+    if(choice.price)document.querySelectorAll('[data-mock-price]').forEach(m=>m.textContent=new Intl.NumberFormat('ru-RU',{useGrouping:'always'}).format(choice.price)+'\u00a0₽');
+    document.querySelectorAll('[data-mock-create]').forEach(m=>m.classList.toggle('on',!!choice.create));
+  }
   function displayChoice(choice){
+    fillMock(choice);
     if(!choice.label)return;
     document.querySelectorAll('[data-choice]').forEach(node=>node.textContent=choice.label);
     document.querySelectorAll('.return-offer a').forEach(node=>node.textContent='К выбранному сроку');
@@ -82,15 +93,12 @@
   const later=()=>scenes.forEach(img=>{if(img.dataset.src){img.src=img.dataset.src;img.removeAttribute('data-src')}});
   if(document.readyState==='complete')setTimeout(later,600);else addEventListener('load',()=>setTimeout(later,600),{once:true});
   const buttons=[...hero.querySelectorAll('.scene-controls [aria-pressed]')];
-  const pause=document.getElementById('pause-art');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let active=0,stopped=false,visible=false,timer;
+  // Picking a background by hand keeps it; hovering or focusing the hero pauses the rotation.
+  let active=0,stopped=false,held=false,visible=false,timer;
   function schedule(){
     clearTimeout(timer);
-    pause.hidden=reduced.matches;
-    pause.setAttribute('aria-label',stopped?'Возобновить смену фона':'Остановить смену фона');
-    pause.classList.toggle('stopped',stopped);
-    if(visible&&!stopped&&!reduced.matches&&!document.hidden)timer=setTimeout(()=>show((active+1)%scenes.length),8500);
+    if(visible&&!stopped&&!held&&!reduced.matches&&!document.hidden)timer=setTimeout(()=>show((active+1)%scenes.length),8500);
   }
   function show(index){
     later();active=index;
@@ -100,8 +108,12 @@
     });
     schedule();
   }
-  buttons.forEach((button,i)=>button.onclick=()=>show(i));
-  pause.onclick=()=>{stopped=!stopped;schedule()};
+  buttons.forEach((button,i)=>button.onclick=()=>{stopped=true;show(i)});
+  const hold=on=>{held=on;schedule()};
+  hero.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hold(true)});
+  hero.addEventListener('pointerleave',()=>hold(false));
+  hero.addEventListener('focusin',()=>hold(true));
+  hero.addEventListener('focusout',e=>{if(!hero.contains(e.relatedTarget))hold(false)});
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(hero);
   document.addEventListener('visibilitychange',schedule);
   reduced.addEventListener('change',schedule);

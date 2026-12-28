@@ -31,58 +31,6 @@
   const poster = (url, w) => url ? url + '?q=85&w=' + w + '&h=' + Math.round(w * 1.5) : '';
 
   const platforms=g=>[g.one&&'Xbox One',g.series&&'Xbox Series X|S',g.pc&&'ПК'].filter(Boolean).join(' · ');
-  initDialog();
-  if(picks){
-    const choices=['9NP1P1WFS0LB','9NKX70BBCDRN','9N116V0599HB','9P4NJFH17MRT','9PH9X0760B0T','9NXVC0482QS5'];
-    fetch('data/gamepass.json').then(r=>r.json()).then(json=>{
-      data=json;
-      const available=new Set([...data.console,...data.pc]);
-      const ids=[...new Set([...choices,...data.console])].filter(id=>available.has(id)&&data.games[id]?.[1]).slice(0,6);
-      picks.replaceChildren(...ids.map(id=>{
-        const [title,img]=data.games[id];
-        return card({id,title,img},{width:360});
-      }));
-    }).catch(()=>picks.closest('section').hidden=true);
-    return;
-  }
-  if(!section)return;
-  function load() {
-    if (!loading) {
-      loading = fetch('data/gamepass.json', {cache: 'no-cache'})
-        .then(r => { if (!r.ok) throw Error('HTTP ' + r.status); return r.json(); })
-        .then(json => {
-          data = json;
-          const consoleSet = new Set(json.console), pcSet = new Set(json.pc);
-          index = [...new Set([...json.console, ...json.pc])].map(id => {
-            const [title, img, category,,compat=[]] = json.games[id];
-            return {id, title, img, category, key: normalize(title), one:consoleSet.has(id)&&compat.includes("ConsoleGen8"), series:consoleSet.has(id)&&compat.includes("ConsoleGen9"), pc: pcSet.has(id)};
-          });
-          const categories=[...new Set(index.map(g=>g.category).filter(Boolean))];
-          categories.sort((a,b)=>(labels[a]||a).localeCompare(labels[b]||b,'ru'));
-          genre.append(...categories.map(c=>new Option(labels[c]||c,c)));
-          const recommendation=new URLSearchParams(location.search).get('game');
-          if(recommendation)input.value=recommendation;
-          renderShelves();
-          const updated = new Date(json.updated + 'T12:00:00');
-          document.getElementById('catalog-date').textContent = 'Данные каталога Xbox (США) от ' +
-            updated.toLocaleDateString('ru-RU', {day: 'numeric', month: 'long', year: 'numeric'}).replace(/\s*г\.$/, '') +
-            '. Набор игр в других регионах может немного отличаться.';
-          search();
-        })
-        .catch(() => {
-          status.replaceChildren('Не удалось загрузить каталог. ', link(searchUrl(input.value.trim()), 'Проверь игру на xbox.com'));
-          section.classList.add('catalog-failed');random.disabled=genre.disabled=platform.disabled=true;
-        });
-    }
-    return loading;
-  }
-
-  function link(href, text) {
-    const a = document.createElement('a');
-    a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = text;
-    return a;
-  }
-
   // Hover preview: on a computer, resting the mouse on a cover plays a few silent seconds of the trailer.
   const canPreview=matchMedia('(hover: hover) and (pointer: fine)');
   const calm=matchMedia('(prefers-reduced-motion: reduce)');
@@ -135,6 +83,59 @@
     },650);
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPreview()});
+
+  initDialog();
+  if(picks){
+    const choices=['9NP1P1WFS0LB','9NKX70BBCDRN','9N116V0599HB','9P4NJFH17MRT','9PH9X0760B0T','9NXVC0482QS5'];
+    fetch('data/gamepass.json').then(r=>r.json()).then(json=>{
+      data=json;
+      const available=new Set([...data.console,...data.pc]);
+      const ids=[...new Set([...choices,...data.console])].filter(id=>available.has(id)&&data.games[id]?.[1]).slice(0,6);
+      picks.replaceChildren(...ids.map(id=>{
+        const [title,img]=data.games[id];
+        return card({id,title,img},{width:360});
+      }));
+    }).catch(()=>picks.closest('section').hidden=true);
+    return;
+  }
+  if(!section)return;
+  function load() {
+    if (!loading) {
+      loading = fetch('data/gamepass.json', {cache: 'no-cache'})
+        .then(r => { if (!r.ok) throw Error('HTTP ' + r.status); return r.json(); })
+        .then(json => {
+          data = json;
+          const consoleSet = new Set(json.console), pcSet = new Set(json.pc);
+          index = [...new Set([...json.console, ...json.pc])].map(id => {
+            const [title, img, category,,compat=[]] = json.games[id];
+            return {id, title, img, category, key: normalize(title), one:consoleSet.has(id)&&compat.includes("ConsoleGen8"), series:consoleSet.has(id)&&compat.includes("ConsoleGen9"), pc: pcSet.has(id)};
+          });
+          const categories=[...new Set(index.map(g=>g.category).filter(Boolean))];
+          categories.sort((a,b)=>(labels[a]||a).localeCompare(labels[b]||b,'ru'));
+          genre.append(...categories.map(c=>new Option(labels[c]||c,c)));
+          const recommendation=new URLSearchParams(location.search).get('game');
+          if(recommendation)input.value=recommendation;
+          renderShelves();
+          const updated = new Date(json.updated + 'T12:00:00');
+          document.getElementById('catalog-date').textContent = 'Данные каталога Xbox (США) от ' +
+            updated.toLocaleDateString('ru-RU', {day: 'numeric', month: 'long', year: 'numeric'}).replace(/\s*г\.$/, '') +
+            '. Набор игр в других регионах может немного отличаться.';
+          search();
+        })
+        .catch(() => {
+          status.replaceChildren('Не удалось загрузить каталог. ', link(searchUrl(input.value.trim()), 'Проверь игру на xbox.com'));
+          section.classList.add('catalog-failed');random.disabled=genre.disabled=platform.disabled=true;
+        });
+    }
+    return loading;
+  }
+
+  function link(href, text) {
+    const a = document.createElement('a');
+    a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = text;
+    return a;
+  }
+
 
   function card(game, {width, meta}) {
     const li = document.createElement('li');

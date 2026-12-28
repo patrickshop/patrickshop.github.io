@@ -30,7 +30,7 @@ button{background:none;border:0;padding:0}
 svg{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .icons{position:absolute;width:0;height:0;overflow:hidden}
 [hidden]{display:none!important}
-::selection{background:linear-gradient(#e2393d,#bb1524);color:white;box-shadow:inset 0 1px #ffae91a8,0 6px 26px #bd112128}
+::selection{background:var(--accent);color:var(--accent-ink)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 .wrap{width:min(100% - 40px,1200px);margin-inline:auto}
 p a{text-decoration:underline;text-decoration-color:#ffffff55;text-underline-offset:3px}
@@ -39,10 +39,11 @@ h2{font-size:clamp(1.75rem,3vw,2.5rem);font-weight:800;line-height:1.15;letter-s
 h3{font-size:1.125rem;font-weight:700;line-height:1.35;letter-spacing:-.01em}
 
 /* Buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:10px;font-weight:700;line-height:1.2;transition:background-color .2s,border-color .2s,color .2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:8px;font-weight:700;line-height:1.2;transition:background-color .15s,border-color .15s,color .15s}
 .btn.small{min-height:40px;padding:0 14px;font-size:.9375rem}
 .btn.wide{width:100%}
-.primary{background:linear-gradient(#e2393d,#bb1524);color:white;box-shadow:inset 0 1px #ffae91a8,0 6px 26px #bd112128}
+.primary{background:#cf2a33;color:#fff}
+.primary:active{background:#b5212a}
 .ghost{border:1px solid var(--line-strong)}
 .more{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--accent);min-height:44px}
 .more svg{width:1em;height:1em}
@@ -80,7 +81,7 @@ h1 .line>span{display:block}
 h1 .accent{color:var(--accent)}
 .lead{max-width:30em;margin:24px 0 32px;font-size:1.125rem;color:#dcdcd8}
 .hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 28px}
-#hero-from:not(:empty){padding-left:12px;margin-left:2px;border-left:1px solid #1b0d0640;font-weight:600}
+#hero-from:not(:empty){font-weight:500;color:#ffffffc4}
 .hero-reviews{font-weight:600;text-decoration:underline;text-decoration-color:#ffffff55;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
 
 /* Sections */
@@ -105,7 +106,7 @@ h1 .accent{color:var(--accent)}
 .accounts button:disabled{opacity:.4;cursor:default}
 #account-hint{margin:14px 0 20px;color:var(--muted);font-size:.9375rem}
 #terms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#terms button{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 12px;padding:14px 16px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;transition:border-color .2s,background-color .2s}
+#terms button{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 12px;padding:14px 16px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:8px;transition:border-color .15s,background-color .15s}
 #terms .t-name{font-weight:600}
 #terms .t-price{font-weight:700;font-size:1.0625rem;text-align:right}
 #terms .t-rate{grid-column:1/-1;color:var(--muted);font-size:.8125rem}
@@ -203,15 +204,14 @@ details[open] summary::after{transform:none}
 .site-footer p{margin-top:16px;color:var(--muted);font-size:.8125rem;max-width:70ch}
 
 @media (hover:hover){
-  .primary:hover{filter:brightness(1.09)}
-  .ghost:hover,.round:hover:not(:disabled){border-color:var(--fg)}
+  .primary:hover:not(:active){background:#dc3840}
+  .ghost:hover,.round:hover:not(:disabled){border-color:var(--muted);background-color:#ffffff08}
   nav a:hover,summary:hover,.sync button:hover{color:var(--accent)}
   .more:hover,.review-foot button:hover{color:var(--accent-hover)}
   .accounts button:hover:not([aria-pressed=true]):not(:disabled){color:var(--fg)}
   #terms button:hover{border-color:var(--line-strong)}
   #terms [aria-pressed=true]:hover{border-color:var(--accent)}
 }
-.btn:active{transform:translateY(1px)}
 
 @media (max-width:1024px){
   #price-widget{grid-template-columns:1fr 300px;gap:28px}
@@ -290,8 +290,7 @@ details[open] summary::after{transform:none}
 
   /* Prices */
   .accounts.pill-ready::before{transition:transform .3s var(--ease),width .3s var(--ease)}
-  #terms button{transition:border-color .25s,background-color .25s,transform .15s}
-  #terms button:active{transform:scale(.98)}
+  #terms button{transition:border-color .15s,background-color .15s}
   #terms .t-name{transition:color .25s}
 
   /* Steps: the accent line runs through 1 → 2 → 3 once the block is visible */
@@ -310,13 +309,9 @@ details[open] summary::after{transform:none}
   nav.open{animation:menu-in .22s var(--ease)}
 
   /* Small hover feedback */
-  .btn svg,.more svg{transition:transform .25s var(--ease)}
   .buybar{transition:transform .35s var(--ease),visibility 0s linear .35s}
   .buybar.show{transition:transform .35s var(--ease),visibility 0s}
   .shelf img{transition:transform .35s var(--ease)}
-}
-@media (prefers-reduced-motion:no-preference) and (hover:hover){
-  :is(.btn,.more):hover svg:has(use[href="#arrow"]){transform:translate(2px,-2px)}
 }
 
 #registration{margin:16px 0 20px}
@@ -404,19 +399,13 @@ details[open] summary{color:var(--accent)}
 }
 
 @media(prefers-reduced-motion:no-preference){
-  .btn,.round{transition:transform .18s ease-out,filter .2s,box-shadow .22s,border-color .2s}
-  .round:active:not(:disabled),.btn:active{transform:translateY(1px) scale(.98)}
   #registration:not([hidden]),#until-note:not([hidden]){animation:menu-in .22s var(--ease)}
-  #terms button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #ffd18a40}
-  #terms button{transition:box-shadow .22s,transform .17s,border-color .19s,background-color .19s}
   .shelf img{transition:transform .32s var(--ease),filter .3s}
   details::details-content{transition-duration:.26s}
   summary{transition:color .18s}
   .buybar-info b{display:block}
 }
 @media(prefers-reduced-motion:no-preference) and (hover:hover){
-  .primary:hover:not(:active){transform:translateY(-2px);box-shadow:inset 0 1px #ffae91a8,0 6px 22px #bd112144}
-  #terms button:hover:not(:active),.round:not(:disabled):hover{transform:translateY(-2px)}
   nav a{position:relative}
   nav a::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .24s var(--ease)}
   nav a:hover::after{transform:scaleX(1)}
@@ -434,8 +423,6 @@ details[open] summary{color:var(--accent)}
 .scene-controls button{width:36px;height:40px;display:grid;place-items:center}
 .scene-controls button::before{content:"";width:20px;height:3px;border-radius:4px;background:#ffffff75;transition:background .3s,width .35s}
 .scene-controls button[aria-pressed=true]::before{background:var(--accent);width:30px}
-#pause-art::before{background:none;width:5px;height:12px;border-inline:3px solid white;border-radius:0}
-#pause-art.stopped::before{width:0;height:0;border:7px solid transparent;border-left:10px solid white;margin-left:7px}
 @media(min-width:641px){
   .scenes{mask-image:linear-gradient(black 72%,transparent 99%);inset:-7px;translate:var(--shift,0px) 0;transition:translate .75s ease-out}
   .hero::after{background:linear-gradient(90deg,#031322fa,#031322bb 36%,transparent 68%);mask-image:linear-gradient(black 70%,transparent 100%)}
@@ -708,11 +695,38 @@ html:has(#game-dialog[open]){overflow:hidden;scrollbar-gutter:stable}
   .motion .step-art .ring{stroke-dasharray:1;animation:art-draw 1.2s cubic-bezier(.65,0,.35,1) .1s both}
   .motion .art-done .tick{animation-delay:1.2s}
 }
-.shot{margin:18px 0 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0d1117;max-width:560px}
-.shot img{display:block;width:100%;height:auto}
-.shot figcaption{padding:9px 14px;color:var(--muted);font-size:.82rem;border-top:1px solid var(--line)}
 .guide p b{color:var(--fg);font-weight:600}
 /* Trailer preview on hover (computer only) */
 .poster video.preview{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .45s var(--ease)}
 .previewing .poster video.preview{opacity:1}
-.shot a{display:block;cursor:zoom-in}
+/* Schematic Plati.Market screens on the how-to page */
+.mock{margin:18px 0 8px;max-width:560px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0c1520;font-size:.78rem;line-height:1.35}
+.mock-win{display:grid;grid-template-columns:1fr 170px;gap:12px;padding:14px}
+.mock-main,.mock-side{display:flex;flex-direction:column;gap:8px;min-width:0}
+.mock-side{padding:12px;border-radius:10px;background:#ffffff08;align-self:start}
+.mock-cap{color:var(--muted);font-size:.72rem}
+.mock-cap i{color:#e5534b;font-style:normal}
+.mock-chips{display:flex;flex-wrap:wrap;gap:6px}
+.mock-chip{height:24px;width:31%;border:1px solid var(--line);border-radius:6px}
+.mock-chip.w2{width:44%}.mock-chip.w3{width:26%}
+.mock-chip.pick{width:100%;height:auto;padding:5px 9px;border-color:var(--accent);color:var(--fg);box-shadow:0 0 0 1px var(--accent) inset}
+.mock-check{display:flex;gap:8px;align-items:center;color:var(--fg)}
+.mock-check b{flex:none;width:14px;height:14px;border:1px solid var(--line-strong);border-radius:4px}
+.mock-check.on b{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7l3 3 5-6' fill='none' stroke='%23162030' stroke-width='2'/%3E%3C/svg%3E");border-color:var(--accent)}
+.mock-price{font-size:1.15rem;font-weight:700;color:var(--fg)}
+.mock-link{color:var(--muted)}
+.mock-btn{margin-top:2px;padding:7px;border-radius:7px;background:#4f7fe0;color:#fff;font-weight:600;text-align:center}
+.mock-method{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;color:var(--fg);font-weight:600}
+.mock-method.on{border-color:var(--line-strong)}
+.mock-radio{flex:none;width:12px;height:12px;border:1px solid var(--line-strong);border-radius:50%}
+.mock-method.on .mock-radio{border:4px solid #4f7fe0}
+.mock-bar{height:8px;width:38%;border-radius:4px;background:#ffffff14}.mock-bar.w2{width:52%}
+.mock-sub{display:flex;gap:6px;width:100%;font-weight:500}
+.mock-sub span{flex:1;display:flex;flex-direction:column;padding:5px 8px;border:1px solid var(--line);border-radius:6px;color:var(--muted)}
+.mock-sub span.pick{border-color:var(--accent);color:var(--fg);box-shadow:0 0 0 1px var(--accent) inset}
+.mock-sub small{font-size:.66rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.mock-order{color:var(--fg)}
+.mock-total{display:flex;justify-content:space-between;gap:6px;padding-top:6px;border-top:1px solid var(--line);font-weight:700;color:var(--fg)}
+.mock-field{padding:6px 8px;border:1px solid var(--line-strong);border-radius:6px;color:#b2c2d066}
+.mock figcaption{padding:9px 14px;color:var(--muted);font-size:.8rem;border-top:1px solid var(--line)}
+@media(max-width:520px){.mock-win{grid-template-columns:1fr}.mock-side{align-self:stretch}}
