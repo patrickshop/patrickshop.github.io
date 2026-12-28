@@ -1,4 +1,14 @@
 'use strict';
+// Chrome, Edge and Yandex Browser start loading a page of the site as soon as the pointer rests on its link
+// (or a finger touches it), so the click opens it almost at once. Other browsers ignore this.
+(()=>{
+  if(!HTMLScriptElement.supports?.('speculationrules'))return;
+  const rules=document.createElement('script');
+  rules.type='speculationrules';
+  rules.textContent=JSON.stringify({prerender:[{where:{and:[{href_matches:'/*'},{not:{href_matches:'*.json'}},
+    {not:{selector_matches:'[target=_blank],[download]'}}]},eagerness:'moderate'}]});
+  document.head.append(rules);
+})();
 (() => {
   if(document.querySelector('.hero')){
     const legacy={'#reviews':'reviews','#catalog':'catalog','#how':'how','#questions':'help'};
@@ -91,7 +101,9 @@
   const scenes=[...hero.querySelectorAll('.hero-art')];
   // Other backgrounds load only after the page itself, so the first screen appears faster.
   const later=()=>scenes.forEach(img=>{if(img.dataset.src){img.src=img.dataset.src;img.removeAttribute('data-src')}});
-  if(document.readyState==='complete')setTimeout(later,600);else addEventListener('load',()=>setTimeout(later,600),{once:true});
+  // Give the phone a moment after the first screen before fetching ~250 KB of other backgrounds.
+  const idle=()=>setTimeout(()=>(window.requestIdleCallback||setTimeout)(later,{timeout:3000}),2500);
+  if(document.readyState==='complete')idle();else addEventListener('load',idle,{once:true});
   const buttons=[...hero.querySelectorAll('.scene-controls [aria-pressed]')];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   // Picking a background by hand keeps it; hovering or focusing the hero pauses the rotation.

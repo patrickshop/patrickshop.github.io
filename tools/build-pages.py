@@ -6,6 +6,7 @@
 - games/<slug>.html: one page per Game Pass game ("Есть ли X в Game Pass?").
 - games/index.html: every game as a plain list, plus coming and leaving games.
 - data/slugs.json: game id -> page, so the catalog dialog can link to the page.
+- data/picks.json: the six games for the home page shelf.
 - Fills <span data-count="..."> and <ul data-games="..."> on the landing pages.
 - sitemap.xml with lastmod, and pages.json with a hash of every page.
   The previous pages.json is read from the live site, so only pages that
@@ -217,6 +218,7 @@ for g in catalog:
 <p class="gp-meta">{esc(' · '.join(x for x in (genre, where) if x))}</p>
 <div class="gp-answer"><h2>Есть ли {esc(g['name'])} в Game Pass?</h2><p>{answer}</p></div>
 <div class="gp-actions"><a class="btn primary" href="/index.html#prices">Выбрать срок Game Pass Ultimate</a><a class="more" href="{esc(g['store'])}" target="_blank" rel="noopener">Игра на xbox.com<svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+<p class="gp-channel"><svg aria-hidden="true"><use href="#tg"/></svg>Что пришло в Game Pass и что скоро уйдёт — каждый день в <a href="https://t.me/patrickshopxbox" target="_blank" rel="noopener">нашем Telegram-канале</a></p>
 </div>
 </div>
 <div class="gp-about">
@@ -282,6 +284,13 @@ body = f"""<article class="wrap section game-page all-games">
     encoding="utf-8")
 
 # ---------- links for the catalog dialog ----------
+# The home page shelf needs six games, not the whole 200 KB catalog: give it its own small file.
+PICKS = ["9NP1P1WFS0LB", "9NKX70BBCDRN", "9N116V0599HB", "9P4NJFH17MRT", "9PH9X0760B0T", "9NXVC0482QS5"]
+_avail = set(data["console"]) | set(data["pc"])
+_pick_ids = [i for i in dict.fromkeys(PICKS + data["console"]) if i in _avail and len(data["games"].get(i, [])) > 1
+             and data["games"][i][1]][:6]
+(out / "data/picks.json").write_text(json.dumps([[i, data["games"][i][0], data["games"][i][1]] for i in _pick_ids],
+                                                ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 (out / "data/slugs.json").write_text(json.dumps({gid: g["slug"] for g in catalog for gid in g["ids"]},
                                                 separators=(",", ":")), encoding="utf-8")
 

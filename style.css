@@ -1,5 +1,5 @@
-@font-face{font-family:Manrope;src:url(assets/manrope.ttf) format("truetype");font-weight:200 800;font-display:swap}
-@font-face{font-family:Anton;src:url(assets/anton.ttf) format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:Manrope;src:url(assets/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Anton;src:url(assets/anton.woff2) format("woff2");font-weight:400;font-display:swap}
 
 :root{
   color-scheme:dark;
@@ -801,10 +801,24 @@ html:has(#game-dialog[open]){overflow:hidden;scrollbar-gutter:stable}
 .foot-seo a{color:var(--muted)}
 @media(max-width:760px){
   .gp-top{grid-template-columns:120px 1fr;gap:18px}
-  .gp-top .gp-answer,.gp-top .gp-actions{grid-column:1/-1}
+  .gp-top .gp-answer,.gp-top .gp-actions,.gp-top .gp-channel{grid-column:1/-1}
   .gp-head{display:contents}
   .gp-head>.gp-status,.gp-head>h1,.gp-head>.gp-meta{grid-column:2}
   .gp-cover{grid-row:1/4}
   .gp-about,.land-split{grid-template-columns:1fr}
   .gp-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px}
 }
+
+/* Telegram channel: a card on the home and catalog pages, a line on game pages, a link in the footer */
+.channel-card{display:flex;align-items:center;justify-content:space-between;gap:20px 32px;flex-wrap:wrap;padding-block:28px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(120deg,rgba(42,171,238,.13),rgba(42,171,238,.03) 60%);padding-inline:clamp(20px,4vw,36px);margin-block:clamp(40px,6vw,72px)}
+.channel-card h2{margin:6px 0 8px;font-size:clamp(1.35rem,3vw,1.75rem)}
+.channel-card p{margin:0;max-width:52ch;color:var(--muted,#b9c2c7)}
+.channel-copy{flex:1 1 320px}
+.channel-tag{display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:600;color:#5cc2f2!important}
+.channel-tag svg,.gp-channel svg{width:18px;height:18px;flex:none;fill:currentColor}
+.channel-card .btn{flex:none}
+.gp-channel{margin-top:18px;font-size:.92rem;line-height:1.5;color:var(--muted,#b9c2c7)}
+.gp-channel svg{color:#5cc2f2;display:inline-block;vertical-align:-4px;margin-right:6px}
+.gp-channel a{color:#5cc2f2}
+.foot-contacts{display:flex;flex-wrap:wrap;gap:8px 24px}
+@media (max-width:560px){.channel-card .btn{width:100%;justify-content:center}}

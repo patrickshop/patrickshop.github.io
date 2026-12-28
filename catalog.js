@@ -30,6 +30,56 @@
   const searchUrl = q => 'https://www.xbox.com/en-US/search?q=' + encodeURIComponent(q);
   const poster = (url, w) => url ? url + '?q=85&w=' + w + '&h=' + Math.round(w * 1.5) : '';
 
+  // Russian search: «форза», «хейло», «киберпанк», «колда», а также текст, набранный не в той раскладке.
+  const ALIASES={'колда':'call of duty','калда':'call of duty','кода':'call of duty','cod':'call of duty','фифа':'ea sports fc','fifa':'ea sports fc','фс':'ea sports fc',
+    'гта':'grand theft auto','gta':'grand theft auto','ведьмак':'witcher',
+    'море воров':'sea of thieves','си оф фивс':'sea of thieves','эпоха империй':'age of empires','аое':'age of empires',
+    'мк':'mortal kombat','бф':'battlefield','нфс':'need for speed','фф':'final fantasy','дбд':'dead by daylight',
+    'звездные войны':'star wars','звёздные войны':'star wars','человек паук':'spider man','гарри поттер':'hogwarts',
+    'авиасимулятор':'flight simulator','майн':'minecraft','обитель зла':'resident evil','резик':'resident evil',
+    'ассасин':'assassin','асасин':'assassin','крид':'creed','якудза':'yakuza','дьябло':'diablo','фортнайт':'fortnite',
+    'симс':'sims','гирсы':'gears','хало':'halo','хейло':'halo','фейбл':'fable','форца':'forza'};
+  const RU='ёйцукенгшщзхъфывапролджэячсмитьбю',EN='`qwertyuiop[]asdfghjkl;\'zxcvbnm,.';
+  const swapLayout=s=>[...s].map(ch=>{const i=EN.indexOf(ch);if(i>=0)return RU[i];const j=RU.indexOf(ch);return j>=0?EN[j]:ch}).join('');
+  const TRANSLIT={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
+  const toLatin=s=>[...s].map(ch=>TRANSLIT[ch]??ch).join('');
+  // How a word sounds, roughly: consonants only, with the letters Russians and English spell differently made equal.
+  const sound=w=>w.replace(/^kn/,'n').replace(/tch/g,'ch').replace(/dzh|dj/g,'j').replace(/zh/g,'j').replace(/shch|sch/g,'sh')
+    .replace(/ch/g,'4').replace(/sh/g,'5').replace(/ph/g,'f').replace(/gh/g,'').replace(/kh/g,'h').replace(/th/g,'t')
+    .replace(/ck/g,'k').replace(/c(?=[eiy])/g,'s').replace(/qu/g,'kv').replace(/q/g,'k').replace(/x/g,'ks').replace(/w/g,'v').replace(/c/g,'k').replace(/z/g,'s')
+    .replace(/[aeiouy]/g,'').replace(/(.)\1+/g,'$1');
+  const near=(a,b)=>{ // at most one letter added, dropped or changed
+    if(Math.abs(a.length-b.length)>1)return false;
+    let i=0,j=0,edits=0;
+    while(i<a.length&&j<b.length){
+      if(a[i]===b[j]){i++;j++;continue}
+      if(++edits>1)return false;
+      if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}
+    }
+    return edits+(a.length-i)+(b.length-j)<=1;
+  };
+  function expand(q){
+    let out=' '+q+' ';
+    for(const [ru,en] of Object.entries(ALIASES))out=out.split(' '+normalize(ru)+' ').join(' '+en+' ');
+    return out.trim();
+  }
+  // 0 is the best match: the title starts with the word and it sounds the same; -1 means no match.
+  function soundScore(g,q){
+    const words=toLatin(q).split(' ').map(sound).filter(w=>w.length>=2);
+    if(!words.length)return -1;
+    g.sounds??=g.key.split(' ').map(sound).filter(Boolean);
+    let score=0;
+    for(const w of words){
+      let best=-1;
+      g.sounds.forEach((t,i)=>{
+        const kind=t===w?0:(w.length>=3||words.length>1)&&t.startsWith(w)?1:w.length>=5&&near(w,t)?2:-1;
+        if(kind>=0){const s=kind*2+(i===0?0:1);if(best<0||s<best)best=s}
+      });
+      if(best<0)return -1;
+      score+=best;
+    }
+    return score;
+  }
   const platforms=g=>[g.one&&'Xbox One',g.series&&'Xbox Series X|S',g.pc&&'ПК'].filter(Boolean).join(' · ');
   // Hover preview: on a computer, resting the mouse on a cover plays a few silent seconds of the trailer.
   const canPreview=matchMedia('(hover: hover) and (pointer: fine)');
@@ -86,16 +136,17 @@
 
   initDialog();
   if(picks){
-    const choices=['9NP1P1WFS0LB','9NKX70BBCDRN','9N116V0599HB','9P4NJFH17MRT','9PH9X0760B0T','9NXVC0482QS5'];
-    fetch('data/gamepass.json').then(r=>r.json()).then(json=>{
+    // A small file made at build time; the full catalog loads only if someone opens a game.
+    const fill=list=>picks.replaceChildren(...list.map(([id,title,img])=>card({id,title,img},{width:360})));
+    const fromCatalog=()=>fetch('data/gamepass.json').then(r=>r.json()).then(json=>{
       data=json;
+      const choices=['9NP1P1WFS0LB','9NKX70BBCDRN','9N116V0599HB','9P4NJFH17MRT','9PH9X0760B0T','9NXVC0482QS5'];
       const available=new Set([...data.console,...data.pc]);
-      const ids=[...new Set([...choices,...data.console])].filter(id=>available.has(id)&&data.games[id]?.[1]).slice(0,6);
-      picks.replaceChildren(...ids.map(id=>{
-        const [title,img]=data.games[id];
-        return card({id,title,img},{width:360});
-      }));
-    }).catch(()=>picks.closest('section').hidden=true);
+      fill([...new Set([...choices,...data.console])].filter(id=>available.has(id)&&data.games[id]?.[1]).slice(0,6)
+        .map(id=>[id,...data.games[id]]));
+    });
+    fetch('data/picks.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(fill)
+      .catch(fromCatalog).catch(()=>picks.closest('section').hidden=true);
     return;
   }
   if(!section)return;
@@ -202,12 +253,26 @@
     page=0;
     status.textContent='';
 
-    const words=q.split(' ');
-    found=index.filter(g=>(!platform.value||g[platform.value])&&(!genre.value||g.category===genre.value)&&words.every(w=>g.key.includes(w)));
-    if(q)found.sort((a,b)=>(b.key.startsWith(q)-a.key.startsWith(q))||a.key.length-b.key.length);
+    const fits=g=>(!platform.value||g[platform.value])&&(!genre.value||g.category===genre.value);
+    // Short words must start a word in the title: «fc» should not find «UFC».
+    const has=(g,w)=>w.length>=4?g.key.includes(w):(' '+g.key).includes(' '+w);
+    const exact=text=>{const words=text.split(' ');return index.filter(g=>fits(g)&&words.every(w=>has(g,w)))};
+    const byName=text=>(a,b)=>(b.key.startsWith(text)-a.key.startsWith(text))||a.key.length-b.key.length;
+    const wanted=expand(q);
+    found=exact(wanted);
+    if(q)found.sort(byName(wanted));
+    // Nothing by the letters: try the other keyboard layout, then how the name sounds («форза» → Forza).
+    if(q&&found.length<3){
+      const swapped=expand(normalize(swapLayout(input.value.toLowerCase())));
+      const extra=found.length?[]:exact(swapped).sort(byName(swapped));
+      if(/[а-яё]/.test(wanted))extra.push(...index.filter(fits).map(g=>[g,soundScore(g,wanted)]).filter(x=>x[1]>=0)
+        .sort((a,b)=>a[1]-b[1]||a[0].key.length-b[0].key.length).map(x=>x[0]));
+      const seen=new Set(found);
+      for(const g of extra)if(!seen.has(g)){seen.add(g);found.push(g)}
+    }
     random.disabled=!found.length;
     if(!found.length){
-      status.textContent='Ничего не найдено. Измени фильтры или введи название на английском. ';
+      status.textContent='Ничего не найдено. Попробуй другое написание или измени фильтры. ';
       if(q)status.append(link(searchUrl(input.value.trim()),'Проверить на Xbox'));
       return;
     }
@@ -317,6 +382,10 @@
   async function openGame(game){
     const token=activeGame={};
     const id=game.id;
+    if(!data){   // the home page shelf: the full catalog is fetched on the first click only
+      try{data=await fetch('data/gamepass.json').then(r=>r.json())}catch{return}
+      if(token!==activeGame)return;
+    }
     const [title,img,category,date,compat=[]]=data.games[id];
     const devices=platforms({one:compat.includes('ConsoleGen8'),series:compat.includes('ConsoleGen9'),pc:data.pc.includes(id)});
     const art=dialog.querySelector('#game-art'),photos=dialog.querySelector('.game-photos');

@@ -10,7 +10,9 @@ window.ym.l=Date.now();
 window.ym(COUNTER,'init',{ssr:true,clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true,referrer:document.referrer,url:location.href});
 // The counter script loads when the page is idle, so it never slows the first screen.
 const load=()=>{const s=document.createElement('script');s.async=true;s.src='https://mc.yandex.ru/metrika/tag.js?id='+COUNTER;document.head.append(s)};
-'requestIdleCallback' in window?requestIdleCallback(load,{timeout:3000}):setTimeout(load,1500);
+const start=()=>'requestIdleCallback' in window?requestIdleCallback(load,{timeout:3000}):setTimeout(load,1500);
+// A page the browser loads ahead (hover on a link) counts only once the visitor actually opens it.
+document.prerendering?document.addEventListener('prerenderingchange',start,{once:true}):start();
 
 const goal=(name,params)=>window.ym(COUNTER,'reachGoal',name,params);
 const page=location.pathname.split('/').pop().replace('.html','')||'index';
