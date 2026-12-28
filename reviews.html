@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Отзывы · PatrickShop</title>
+<meta name="description" content="Отзывы покупателей PatrickShop о подписке Xbox Game Pass Ultimate на Plati.Market.">
+<meta name="theme-color" content="#061320">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Отзывы · PatrickShop">
+<meta property="og:description" content="Отзывы покупателей PatrickShop о подписке Xbox Game Pass Ultimate на Plati.Market.">
+<meta property="og:url" content="https://patrickshop.github.io/reviews.html">
+<meta property="og:image" content="https://patrickshop.github.io/assets/halo-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="623">
+<meta property="og:image:alt" content="Xbox Game Pass Ultimate в PatrickShop">
+<link rel="icon" href="assets/favicon.png?v=2" type="image/png" sizes="180x180">
+<link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/favicon.png?v=2">
+<link rel="preload" href="assets/manrope.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="assets/anton.ttf" as="font" type="font/ttf" crossorigin>
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ocean.css">
+<script defer src="ocean.js"></script>
+<script defer src="winter.js"></script>
+<script defer src="app.js"></script>
+<script defer src="reviews.js"></script>
+</head>
+<body id="top" class="inner reviews-page">
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+<symbol id="tg" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M21.98 4.65c.29-1.42-.52-2.04-1.64-1.62L2.6 9.91c-1.6.61-1.57 1.5-.26 1.91l4.54 1.42L17.4 6.61c.5-.31.96-.14.58.2l-8.51 7.68-.33 4.62c.49 0 .71-.22.98-.48l2.2-2.14 4.58 3.38c.85.47 1.46.23 1.67-.79Z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></symbol>
+<symbol id="sync" viewBox="0 0 24 24"><path d="M20 5v5h-5m5 0A8.3 8.3 0 1 0 19 17"/></symbol>
+<symbol id="thumb" viewBox="0 0 24 24"><path d="M7 10v11H3V10zm0 0 4-5c.6-.8 1-2 1-3 2.8 0 3.8 1.8 3.3 4L14.6 9h4.9c1.6 0 2.6 1.4 2.2 3l-1.6 7c-.3 1.2-1 2-2.5 2H7"/></symbol>
+</svg>
+
+<canvas id="ocean" aria-hidden="true"></canvas>
+<div class="depth" aria-hidden="true"><span>0 м</span></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<header class="site-header">
+<div class="wrap bar">
+<a class="brand" href="index.html"><img src="assets/brand.svg" alt="PatrickShop" width="386" height="64"></a>
+<nav id="links" aria-label="Разделы"><a href="index.html">Главная</a><a href="index.html#prices">Цены</a><a href="catalog.html">Каталог игр</a><a href="reviews.html" aria-current="page">Отзывы</a><a href="how.html">Как купить</a><a href="help.html">Помощь</a><a href="about.html">О магазине</a></nav>
+<a class="btn ghost small" aria-label="Telegram" href="https://t.me/patrickshop1" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#tg"/></svg><span class="contact-label">Telegram</span><span class="dot" data-support-dot hidden></span></a>
+<button id="burger" aria-controls="links" aria-expanded="false" aria-label="Меню"><svg aria-hidden="true"><use href="#menu"/></svg></button>
+</div>
+</header>
+
+<main>
+<div class="ice-line" aria-hidden="true"></div>
+<section class="wrap section" id="reviews" aria-labelledby="review-title">
+<div class="section-head">
+<div>
+<h1 id="review-title">Отзывы покупателей</h1>
+<p class="totals" id="ratings"></p>
+</div>
+<div class="controls" role="group" aria-label="Управление отзывами">
+<select id="review-sort" aria-label="Сортировка отзывов" aria-controls="review-list">
+<option value="new">Сначала новые</option>
+<option value="old">Сначала старые</option>
+<option value="bad">Сначала отрицательные</option>
+<option value="good">Сначала положительные</option>
+<option value="long">Сначала подробные</option>
+</select>
+
+</div>
+</div>
+<p id="sort-info" role="status"></p>
+<div id="review-list" tabindex="0" role="region" aria-label="Отзывы о Game Pass Ultimate"></div>
+<div class="game-pages" id="review-pages" role="group" aria-label="Страницы отзывов" hidden>
+<button class="round" id="review-prev" aria-label="Предыдущие отзывы"><svg aria-hidden="true"><use href="#chev"/></svg></button>
+<select id="review-page" aria-label="Страница отзывов"></select>
+<button class="round" id="review-next" aria-label="Следующие отзывы"><svg aria-hidden="true"><use href="#chev"/></svg></button>
+</div>
+<div class="review-foot">
+<span id="freshness" role="status">Загружаем отзывы…</span>
+<a class="more" href="https://plati.market/itm/xbox-game-pass-ultimate-1-12-fast-mega-cheap-fast/5081832#reviews-tab" target="_blank" rel="noopener">Все отзывы на Plati.Market<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+</div>
+</section>
+<div class="wrap return-offer"><div><strong>Game Pass Ultimate</strong><p data-choice>На свой или новый аккаунт Microsoft</p></div><a class="btn primary" href="index.html#prices">Выбрать срок</a></div>
+<div class="lights" aria-hidden="true"><canvas id="garland"></canvas></div>
+
+<div class="seabed">
+<div class="lost-pad" aria-hidden="true"></div>
+<canvas class="sea-tree" aria-hidden="true" width="240" height="350"></canvas>
+</div>
+</main>
+
+<footer class="site-footer">
+<div class="wrap">
+<div class="foot-row">
+<a class="brand" href="index.html"><img src="assets/brand.svg" alt="PatrickShop" width="386" height="64"></a>
+<a class="more" href="https://t.me/patrickshop1" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#tg"/></svg>@patrickshop1</a>
+</div>
+<div class="foot-links"><a href="index.html">Главная</a><a href="catalog.html">Каталог игр</a><a href="reviews.html">Отзывы</a><a href="how.html">Как купить</a><a href="help.html">Помощь</a><a href="about.html">О магазине</a><a href="index.html#prices">Цены</a></div>
+<p>PatrickShop — независимый продавец на Plati.Market, не связан с Microsoft. Xbox и Game Pass — товарные знаки Microsoft. <a href="https://www.xbox.com/en-US/xbox-game-pass" target="_blank" rel="noopener">Условия Game Pass</a></p>
+</div>
+</footer>
+
+</body>
+</html>

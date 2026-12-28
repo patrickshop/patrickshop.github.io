@@ -40,10 +40,10 @@ jobs:
 
       - name: Сохранить каталог в репозитории
         run: |
-          if [ -n "$(git status --porcelain -- data/gamepass.json)" ]; then
+          if [ -n "$(git status --porcelain -- data)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/gamepass.json
+            git add data
             git commit -m "Обновить каталог Game Pass"
             git push
           fi

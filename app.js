@@ -1,5 +1,28 @@
 'use strict';
 (() => {
+  if(document.querySelector('.hero')){
+    const legacy={'#reviews':'reviews.html','#catalog':'catalog.html','#how':'how.html','#questions':'help.html'};
+    const destination=legacy[location.hash];
+    if(destination)location.replace(destination);
+  }
+  const offerKey='patrickshop.offer';
+  function loadChoice(){
+    try{return JSON.parse(sessionStorage.getItem(offerKey))||{}}catch{return {}}
+  }
+  function displayChoice(choice){
+    if(!choice.label)return;
+    document.querySelectorAll('[data-choice]').forEach(node=>node.textContent=choice.label);
+    document.querySelectorAll('.return-offer a').forEach(node=>node.textContent='К выбранному сроку');
+    const text='Здравствуйте! Хочу уточнить условия Xbox Game Pass Ultimate. '+choice.label+'. Подскажите, как оформить заказ?';
+    document.querySelectorAll('a[href^="https://t.me/patrickshop1"]').forEach(a=>a.href='https://t.me/patrickshop1?text='+encodeURIComponent(text));
+  }
+  window.shopOffer={load:loadChoice,save(choice){
+    try{sessionStorage.setItem(offerKey,JSON.stringify(choice))}catch{}
+    displayChoice(choice);
+  }};
+  displayChoice(loadChoice());
+  window.addEventListener('pageshow',e=>{if(e.persisted)displayChoice(loadChoice())});
+
   // Motion-only enhancements are keyed off this class, so without JS or with
   // reduced motion everything is simply shown in its final state.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -49,4 +72,42 @@
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); burger.focus(); }
   });
+})();
+
+(()=>{
+  const hero=document.querySelector('.hero');
+  if(!hero)return;
+  const scenes=[...hero.querySelectorAll('.hero-art')];
+  // Other backgrounds load only after the page itself, so the first screen appears faster.
+  const later=()=>scenes.forEach(img=>{if(img.dataset.src){img.src=img.dataset.src;img.removeAttribute('data-src')}});
+  if(document.readyState==='complete')setTimeout(later,600);else addEventListener('load',()=>setTimeout(later,600),{once:true});
+  const buttons=[...hero.querySelectorAll('.scene-controls [aria-pressed]')];
+  const pause=document.getElementById('pause-art');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let active=0,stopped=false,visible=false,timer;
+  function schedule(){
+    clearTimeout(timer);
+    pause.hidden=reduced.matches;
+    pause.setAttribute('aria-label',stopped?'Возобновить смену фона':'Остановить смену фона');
+    pause.classList.toggle('stopped',stopped);
+    if(visible&&!stopped&&!reduced.matches&&!document.hidden)timer=setTimeout(()=>show((active+1)%scenes.length),8500);
+  }
+  function show(index){
+    later();active=index;
+    scenes.forEach((s,i)=>{
+      s.classList.toggle('active',i===active);
+      buttons[i].setAttribute('aria-pressed',String(i===active));
+    });
+    schedule();
+  }
+  buttons.forEach((button,i)=>button.onclick=()=>show(i));
+  pause.onclick=()=>{stopped=!stopped;schedule()};
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(hero);
+  document.addEventListener('visibilitychange',schedule);
+  reduced.addEventListener('change',schedule);
+  hero.addEventListener('pointermove',e=>{
+    if(reduced.matches||e.pointerType!=='mouse')return;
+    hero.style.setProperty('--shift',((e.clientX/innerWidth-.5)*12)+'px');
+  });
+  hero.onpointerleave=()=>hero.style.setProperty('--shift','0px');
 })();

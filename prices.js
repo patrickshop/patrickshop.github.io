@@ -143,7 +143,12 @@ const backup = {
 const key = 'patrickshop.5081832.prices.1';
 const period = 5 * 60 * 1000;
 const $ = id=>document.getElementById(id);
-const requested = new URLSearchParams(location.search).get('term');
+const params = new URLSearchParams(location.search);
+const stored=window.shopOffer.load();
+const requested = params.get('term')||stored.id;
+const registration = $('create-account');
+registration.checked = params.has('term')?params.get('create')==='1':!!stored.create;
+registration.addEventListener('change',()=>{userChose=true;paint()});
 const currency = new Intl.NumberFormat('ru-RU',{useGrouping:'always',maximumFractionDigits:2});
 const money = n=>currency.format(n)+'\u00a0₽';
 const months = n=>n===1?'1 месяц':n+(n<5?' месяца':' месяцев');
@@ -187,7 +192,13 @@ function paint(pulse=false){
   });
   if(!selection)return;
   selected=selection.id;memory[kind]=selected;
-  $('account-hint').textContent=kind==='own'?'Подключаем на твой аккаунт Microsoft без активной подписки.':'Продавец бесплатно создаст новый аккаунт Microsoft и подключит подписку на него.';
+  const create=kind==='new' && registration.checked;
+  $('registration').hidden=kind!=='new';
+  $('account-hint').hidden=kind==='new';
+  $('account-hint').textContent='Подключаем на твой аккаунт Microsoft без активной подписки.';
+  $('registration-help').textContent=create
+    ? 'Мы создадим аккаунт для тебя. На Plati.Market отметь бесплатную регистрацию в разделе «Дополнительные услуги».'
+    : 'Если у тебя уже есть новый аккаунт, оставь тумблер выключенным.';
   const terms=$('terms');
   const sameList=terms.children.length===current.length&&current.every((o,i)=>terms.children[i].dataset.term===o.id&&terms.children[i].dataset.price===String(o.price));
   if(sameList){
@@ -216,34 +227,31 @@ function paint(pulse=false){
   }
   movePill();
   $('pass-term').textContent=title(selection).replace(' от Microsoft','');
-  $('pass-kind').textContent='Game Pass Ultimate · '+accountName(kind).toLowerCase();
-  countTo(selection.price,pulse);
+  $('pass-kind').textContent='Game Pass Ultimate · '+(create?'с регистрацией':accountName(kind).toLowerCase());
+  const label=title(selection)+' · '+accountName(kind)+(create?' с бесплатной регистрацией Microsoft':'');
+  window.shopOffer.save({id:selection.id,create,label});
+  showPrice(selection.price,pulse);
   const total=selection.n+selection.bonus,end=new Date();
   const day=end.getDate();end.setMonth(end.getMonth()+total);
   if(end.getDate()!==day)end.setDate(0); // 31 Jan + 1 month → 28/29 Feb, not 3 Mar
   $('until').textContent='Если подключить сегодня — примерно до '+end.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}).replace(/\s*г\.$/,'');
-  $('until-note').hidden=total<6;
-  $('bar-term').textContent=title(selection).replace(' от Microsoft','')+' · '+(kind==='own'?'свой аккаунт':'новый аккаунт');
+  $('until-note').hidden=selection.n<8;
+  $('bar-term').textContent=title(selection).replace(' от Microsoft','')+' · '+(kind==='own'?'свой аккаунт':create?'с регистрацией':'новый аккаунт');
   $('bar-price').textContent=money(selection.price);
   $('rate').textContent=selection.n+selection.bonus>1?'≈ '+money(Math.round(rate(selection)))+' в месяц':'';
-  $('on-market').textContent='В карточке товара выбери тот же вариант: «'+title(selection)+'», '+(kind==='own'?'любой аккаунт без активной подписки':'новый аккаунт')+'.';
+  $('on-market').textContent='На Plati.Market выбери «'+title(selection)+'», '+(kind==='own'?'любой аккаунт без активной подписки':'новый аккаунт')+'.'+(create?' В дополнительных услугах отметь «Регистрация нового аккаунта Microsoft (XBOX) БЕСПЛАТНО».':'');
 }
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
-// Roll the total from the old price to the new one instead of swapping it.
-let shown=null,frame=0;
-function countTo(target,animate){
-  const box=$('pass-total'),out=$('total');
-  cancelAnimationFrame(frame);
-  if(!animate||shown===null||calm.matches||shown===target){shown=target;out.textContent=money(target);box.removeAttribute('aria-busy');return}
-  const from=shown,start=performance.now(),length=420;
-  box.setAttribute('aria-busy','true');
-  const step=now=>{
-    const t=Math.min(1,(now-start)/length),k=1-Math.pow(1-t,4);
-    shown=Math.round(from+(target-from)*k);
-    out.textContent=money(shown);
-    if(t<1)frame=requestAnimationFrame(step);else{shown=target;out.textContent=money(target);box.removeAttribute('aria-busy')}
-  };
-  frame=requestAnimationFrame(step);
+// Show the exact price immediately, even when switching terms rapidly.
+function showPrice(price,pulse){
+  const out=$('total');
+  out.textContent=money(price);
+  if(!pulse || calm.matches)return;
+  for(const el of [out,$('bar-price')]){
+    el.getAnimations().forEach(animation=>animation.cancel());
+    el.animate([{transform:'translateY(4px)',color:'#ffda99'},{transform:'translateY(0)',color:'var(--fg)'}],
+      {duration:280,easing:'cubic-bezier(.2,.8,.2,1)'});
+  }
 }
 // Sliding background behind the chosen account type.
 function movePill(){
@@ -294,18 +302,6 @@ document.querySelectorAll('[data-account]').forEach(b=>b.onclick=()=>{
   $('term-alert').textContent='';
   paint(true);
 });
-let restore;
-$('copy-offer').onclick=async()=>{
-  if(!selection) return;
-  const link=location.origin+location.pathname+'?term='+selection.id+'#prices';
-  try {
-    await navigator.clipboard.writeText(link);
-    const caption=$('copy-offer').querySelector('span');
-    caption.textContent='Ссылка скопирована';
-    clearTimeout(restore);
-    restore=setTimeout(()=>caption.textContent='Скопировать ссылку на вариант',2300);
-  } catch {window.prompt('Скопируй ссылку на выбранный срок',link)}
-};
 async function refresh(){
   if(loading || document.hidden)return;
   loading=true;lastTry=Date.now();
@@ -338,5 +334,18 @@ refresh();
 setInterval(refresh,period);
 const resume=()=>{if(Date.now()-lastTry>=period) refresh()};
 document.addEventListener('visibilitychange',resume);
-window.addEventListener('pageshow',resume);
+window.addEventListener('pageshow',event=>{
+  if(event.persisted){
+    const saved=window.shopOffer.load();
+    const choice=state.offers.find(o=>o.id===saved.id);
+    if(choice){
+      selected=choice.id;
+      kind=choice.account;
+      registration.checked=!!saved.create;
+      userChose=true;
+      paint();
+    }
+  }
+  resume();
+});
 })();

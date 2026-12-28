@@ -9,6 +9,7 @@ you want fresh data (Game Pass usually changes twice a month):
 
 Then upload data/gamepass.json to the hosting. No extra packages needed.
 """
+from game_media import update_media
 import json
 import pathlib
 import sys
@@ -59,6 +60,7 @@ def details(ids):
                 ("https:" + poster) if poster.startswith("//") else poster,
                 (product.get("Properties") or {}).get("Category") or "",
                 release,
+                (product.get("Properties") or {}).get("XboxConsoleGenCompatible") or [],
             ]
     return games
 
@@ -74,9 +76,13 @@ def main():
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps({"updated": datetime.now(MOSCOW).date().isoformat(), "market": MARKET, "games": games, **lists},
                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    update_media(list(games), OUT.parent / "media", get)
     print(f"Saved {OUT.name}: {len(games)} games, "
           + ", ".join(f"{name} {len(ids)}" for name, ids in lists.items()))
 
 
 if __name__ == "__main__":
-    main()
+    if "--media-only" in sys.argv:
+        update_media(list(json.loads(OUT.read_text(encoding="utf8"))["games"]), OUT.parent / "media", get)
+    else:
+        main()
