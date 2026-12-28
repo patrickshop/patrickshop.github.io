@@ -330,7 +330,7 @@ except Exception:
 skip = {"404.html"}
 urls = []
 for f in sorted(out.glob("*.html")) + sorted((out / "games").glob("*.html")):
-    if f.name in skip:
+    if f.name in skip or f.name.startswith(("yandex_", "google")):  # search engine ownership files
         continue
     rel = f.relative_to(out).as_posix()
     path = "/" if rel == "index.html" else "/games/" if rel == "games/index.html" else "/" + re.sub(r"\.html$", "", rel)
