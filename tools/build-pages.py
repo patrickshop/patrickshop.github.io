@@ -344,15 +344,21 @@ for f in sorted(out.glob("*.html")) + sorted((out / "games").glob("*.html")):
     rel = f.relative_to(out).as_posix()
     path = "/" if rel == "index.html" else "/games/" if rel == "games/index.html" else "/" + re.sub(r"\.html$", "", rel)
     text = re.sub(r"\?v=[0-9a-f]+", "", f.read_text(encoding="utf-8"))
-    urls.append((path, hashlib.sha1(text.encode()).hexdigest()[:16]))
+    canon = re.search(r'<link rel="canonical" href="([^"]+)"', text)
+    # A page that names another page as the main one (/xbox → home) stays out of the sitemap,
+    # but search engines are still told it changed, so they notice the new main address sooner.
+    own = not canon or canon.group(1).rstrip("/") == (SITE + path).rstrip("/")
+    urls.append((path, hashlib.sha1(text.encode()).hexdigest()[:16], own))
 
 pages, changed, rows = {}, [], []
-for path, h in urls:
+for path, h, own in urls:
     old = before.get(path) or {}
     mod = old.get("lastmod") if old.get("hash") == h else today
     if old.get("hash") != h:
         changed.append(SITE + path)
     pages[path] = {"hash": h, "lastmod": mod}
+    if not own:
+        continue
     pri = "1.0" if path == "/" else "0.9" if path in ("/catalog", "/games/") else "0.5" if path.startswith("/games/") else "0.8"
     if path == "/privacy":
         pri = "0.2"
@@ -362,4 +368,4 @@ for path, h in urls:
                                  + "\n".join(rows) + "\n</urlset>\n", encoding="utf-8")
 (out / "pages.json").write_text(json.dumps(pages, separators=(",", ":")), encoding="utf-8")
 (out.parent / "indexnow-urls.txt").write_text("\n".join(changed), encoding="utf-8")
-print(f"{len(catalog)} game pages, {len(urls)} urls in sitemap, {len(changed)} changed")
+print(f"{len(catalog)} game pages, {len(rows)} urls in sitemap, {len(changed)} changed")
