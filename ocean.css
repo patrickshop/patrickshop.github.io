@@ -1,6 +1,6 @@
 :root{--depth:0;--snow-alpha:1;--submerged:0}
 body{background:#031322}
-#ocean{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#ocean{position:fixed;top:0;left:0;width:100%;height:100vh;pointer-events:none}
 main{z-index:1}
 main::before{display:none}
 .site-footer{position:relative;z-index:2;background:#031322}

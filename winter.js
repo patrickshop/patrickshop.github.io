@@ -192,9 +192,11 @@
   function spawn(){
     return {vx:0,vy:0,x:Math.random()*(width+60)-60,y:-3,r:.6+Math.random()*1.45,phase:Math.random()*6.28};
   }
+  // Same as the sea: only a new width or a taller window resizes the snow, not the phone toolbars.
   function resize(){
-    width=snow.clientWidth;
-    height=snow.clientHeight;
+    const nw=snow.clientWidth,nh=Math.max(innerHeight,document.documentElement.clientHeight);
+    if(nw===width&&nh<=height)return;
+    width=nw;height=nh;snow.style.height=height+'px';
     const scale=Math.min(devicePixelRatio,2);
     snow.width=width*scale;
     snow.height=height*scale;
@@ -274,6 +276,7 @@
   }
   resize();
   new ResizeObserver(resize).observe(snow);
+  window.addEventListener("resize",resize);
   reduced.addEventListener('change',start);
   document.addEventListener('visibilitychange',start);
   start();

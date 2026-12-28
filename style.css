@@ -338,8 +338,8 @@ details[open] summary::after{transform:none}
 .bar .ghost{background:#05121da6;border-color:#ffeace60}
 .hero{background:transparent}
 .hero::after{background:linear-gradient(0deg,#061320,transparent 21%),linear-gradient(90deg,#03132299,#03132269 36%,transparent 60%)}
-h1 .accent{color:#ffd590;background:linear-gradient(#ffefc1,#ffc063);background-clip:text;-webkit-text-fill-color:transparent}
-#snow{position:fixed;inset:0;height:100%;z-index:21}
+h1 .accent{color:#ffd590}
+#snow{position:fixed;top:0;left:0;height:100vh;z-index:21}
 .lights{height:68px;position:relative;pointer-events:none;background:radial-gradient(ellipse,#d498411c,transparent 72%)}
 #garland{top:-46px}
 .section{position:relative;border-image:linear-gradient(90deg,transparent,#977846,#ffdf94,#977846,transparent) 1}

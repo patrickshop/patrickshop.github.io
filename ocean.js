@@ -18,25 +18,30 @@ const bubbles=[],pops=[];
 const lights=Array.from({length:12},(_,i)=>[i/10-.12,rand()*3,rand()+.4]);
 const fish=Array.from({length:19},(_,i)=>({x:rand()*220,y:rand()*120,s:.45+rand()*.65,dx:0,dy:0,seed:i}));
 const pod=Array.from({length:5},(_,i)=>({x:[.08,.94,.18,.79,.51][i],y:rand(),r:16+rand()*19}));
+// Phones show and hide their toolbars while scrolling, which changes the window height.
+// The canvas keeps the tallest height seen, so it is not cleared and redrawn mid-scroll.
 function resize(){
-  w=innerWidth;h=innerHeight;
+  const nw=innerWidth,nh=Math.max(innerHeight,document.documentElement.clientHeight);
+  if(nw===w&&nh<=h){measure();return}
+  w=nw;h=nh;
   const scale=Math.min(1.5,devicePixelRatio);
+  sea.style.height=h+'px';
   sea.width=w*scale;sea.height=h*scale;ctx.setTransform(scale,0,0,scale,0,0);
-  sizeLight();measure();if(reduced.matches)paint(0);
+  sizeLight();measure();paint(0);
 }
 function measure(){
-  const span=Math.max(1,document.documentElement.scrollHeight-h);
+  const vh=innerHeight,span=Math.max(1,document.documentElement.scrollHeight-vh);
   d=clamp(scrollY/span);
   const box=surface.getBoundingClientRect();
   level=box.top+box.height*.29;
-  wet=clamp(1-level/h);
+  wet=clamp(1-level/vh);
   if(document.body.classList.contains('inner')){wet=.72+.28*d;level=-1}
   meter.textContent=Math.round(d*320)+' м';
   const style=document.documentElement.style;
   style.setProperty('--submerged',wet.toFixed(3));
   style.setProperty('--depth',d.toFixed(3));
   style.setProperty('--snow-alpha',clamp((1-wet)*1.5).toFixed(2));
-  bed.classList.toggle('near',bed.getBoundingClientRect().top<h);
+  bed.classList.toggle('near',bed.getBoundingClientRect().top<vh);
   if(reduced.matches)paint(0);
 }
 window.addEventListener('scroll',()=>{
