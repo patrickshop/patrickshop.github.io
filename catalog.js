@@ -329,7 +329,7 @@
     const pageLink=dialog.querySelector('.game-page-link');
     if(pageLink){
       pageLink.hidden=true;
-      slugs().then(map=>{if(token===activeGame&&map[id]){pageLink.href='games/'+map[id]+'.html';pageLink.hidden=false}});
+      slugs().then(map=>{if(token===activeGame&&map[id]){pageLink.href='games/'+map[id];pageLink.hidden=false}});
     }
     photos.replaceChildren();
     facts.replaceChildren();

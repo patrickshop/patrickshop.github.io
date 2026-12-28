@@ -110,7 +110,7 @@ for gid in [*data["console"], *data["pc"], *data["coming"]]:
     title, img, genre, release, *rest = data["games"][gid]
     compat = rest[0] if rest else []
     name = pretty(title)
-    s = slug(name)
+    s = slug(re.sub(r"\s*\(ранний доступ\)", "", name))  # addresses stay Latin
     info = media.get(gid, {})
     g = games.setdefault(s, {"slug": s, "name": name, "ids": [], "one": False, "series": False, "pc": False,
                              "coming": True, "leaving": False, "img": img, "genre": genre, "release": release or "",
@@ -132,7 +132,7 @@ for gid in [*data["console"], *data["pc"], *data["coming"]]:
 
 for g in games.values():
     g["platforms"] = [p for p, on in (("Xbox Series X|S", g["series"]), ("Xbox One", g["one"]), ("ПК", g["pc"])) if on]
-    g["url"] = f"/games/{g['slug']}.html"
+    g["url"] = f"/games/{g['slug']}"
 
 catalog = sorted(games.values(), key=lambda g: g["name"].lower())
 released = [g for g in catalog if not g["coming"] and g["release"] and "1990" < g["release"] <= today]
@@ -305,6 +305,21 @@ if version:
         s = f.read_text(encoding="utf-8")
         f.write_text(re.sub(r'(href|src)="(/[a-z-]+\.(css|js))"', rf'\1="\2?v={version}"', s), encoding="utf-8")
 
+# ---------- short addresses: /xbox instead of /xbox.html ----------
+# GitHub Pages serves /xbox from xbox.html, so links, canonical addresses and the sitemap drop ".html".
+def short(text):
+    text = re.sub(r'(href=")(/?)index\.html', lambda m: m[1] + "/", text)
+    text = re.sub(r'(href=")(/?)((?:games/)?[a-z0-9-]+)\.html', r"\1\2\3", text)
+    return re.sub(r"(patrickshop\.github\.io/)index\.html", r"\1", re.sub(
+        r"(patrickshop\.github\.io/(?:games/)?[a-z0-9-]+)\.html", r"\1", text))
+
+
+for f in list(out.glob("*.html")) + list((out / "games").glob("*.html")):
+    s = f.read_text(encoding="utf-8")
+    s2 = short(s)
+    if s2 != s:
+        f.write_text(s2, encoding="utf-8")
+
 # ---------- sitemap, change tracking ----------
 try:
     with urllib.request.urlopen(SITE + "/pages.json", timeout=20) as r:
@@ -318,7 +333,7 @@ for f in sorted(out.glob("*.html")) + sorted((out / "games").glob("*.html")):
     if f.name in skip:
         continue
     rel = f.relative_to(out).as_posix()
-    path = "/" if rel == "index.html" else "/games/" if rel == "games/index.html" else "/" + rel
+    path = "/" if rel == "index.html" else "/games/" if rel == "games/index.html" else "/" + re.sub(r"\.html$", "", rel)
     text = re.sub(r"\?v=[0-9a-f]+", "", f.read_text(encoding="utf-8"))
     urls.append((path, hashlib.sha1(text.encode()).hexdigest()[:16]))
 
@@ -329,8 +344,8 @@ for path, h in urls:
     if old.get("hash") != h:
         changed.append(SITE + path)
     pages[path] = {"hash": h, "lastmod": mod}
-    pri = "1.0" if path == "/" else "0.9" if path in ("/catalog.html", "/games/") else "0.5" if path.startswith("/games/") else "0.8"
-    if path == "/privacy.html":
+    pri = "1.0" if path == "/" else "0.9" if path in ("/catalog", "/games/") else "0.5" if path.startswith("/games/") else "0.8"
+    if path == "/privacy":
         pri = "0.2"
     rows.append(f"  <url><loc>{SITE}{path}</loc><lastmod>{mod}</lastmod><priority>{pri}</priority></url>")
 

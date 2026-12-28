@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   if(document.querySelector('.hero')){
-    const legacy={'#reviews':'reviews.html','#catalog':'catalog.html','#how':'how.html','#questions':'help.html'};
+    const legacy={'#reviews':'reviews','#catalog':'catalog','#how':'how','#questions':'help'};
     const destination=legacy[location.hash];
     if(destination)location.replace(destination);
   }
