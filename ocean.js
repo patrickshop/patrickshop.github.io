@@ -5,7 +5,6 @@ const seasonDate=new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Moscow',month
 const [month,day]=seasonDate.split('/').map(Number);
 const winter=month===12||(month===1&&day<=14);
 document.documentElement.classList.toggle('open-sea',!winter);
-if(!winter)document.querySelectorAll('.brand img').forEach(img=>img.src='assets/brand-ocean.svg');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const surface=$('.ice-line'), sea=$('#ocean'), ctx=sea.getContext('2d');
 const meter=$('.depth span'),bed=$('.seabed');
