@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game Pass Ultimate для Xbox Series X|S и Xbox One · PatrickShop</title>
+<meta name="description" content="Xbox Game Pass Ultimate для консолей Xbox Series X|S и Xbox One на 1–12 месяцев: сотни игр, сетевая игра, новинки в день выхода. Подключение за 10–120 минут.">
+<link rel="canonical" href="https://patrickshop.github.io/xbox.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Нужен ли отдельно Xbox Live Gold или Essential для сетевой игры?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. Сетевая игра на консоли уже входит в Game Pass Ultimate."}}, {"@type": "Question", "name": "Работает ли подписка на Xbox One?", "acceptedAnswer": {"@type": "Answer", "text": "Да. Ultimate работает на Xbox One и Xbox Series X|S, но часть новых игр выходит только на Series X|S."}}, {"@type": "Question", "name": "Можно ли играть с одного аккаунта на двух консолях?", "acceptedAnswer": {"@type": "Answer", "text": "Подписка привязана к аккаунту. Если консоль назначена домашней для этого аккаунта, игры Game Pass доступны и другим профилям на ней."}}, {"@type": "Question", "name": "Сколько ждать подключения?", "acceptedAnswer": {"@type": "Answer", "text": "Обычно 10–120 минут с начала обработки заказа, в редких случаях — до 24 часов."}}]}</script>
+<meta name="theme-color" content="#061320">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Game Pass Ultimate для Xbox Series X|S и Xbox One · PatrickShop">
+<meta property="og:description" content="Xbox Game Pass Ultimate для консолей Xbox Series X|S и Xbox One на 1–12 месяцев: сотни игр, сетевая игра, новинки в день выхода. Подключение за 10–120 минут.">
+<meta property="og:url" content="https://patrickshop.github.io/xbox.html">
+<meta property="og:image" content="https://patrickshop.github.io/assets/halo-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="623">
+<meta property="og:image:alt" content="Xbox Game Pass Ultimate в PatrickShop">
+<link rel="icon" href="assets/favicon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="icon" href="assets/favicon-48.png?v=3" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="assets/favicon.png?v=3">
+<link rel="preload" href="assets/manrope.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="assets/anton.ttf" as="font" type="font/ttf" crossorigin>
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ocean.css">
+<script defer src="ocean.js"></script>
+<script defer src="seabed.js"></script>
+<script defer src="winter.js"></script>
+<script defer src="app.js"></script>
+<script defer src="analytics.js"></script>
+</head>
+<body id="top" class="inner landing land-xbox">
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+<symbol id="tg" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M21.98 4.65c.29-1.42-.52-2.04-1.64-1.62L2.6 9.91c-1.6.61-1.57 1.5-.26 1.91l4.54 1.42L17.4 6.61c.5-.31.96-.14.58.2l-8.51 7.68-.33 4.62c.49 0 .71-.22.98-.48l2.2-2.14 4.58 3.38c.85.47 1.46.23 1.67-.79Z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></symbol>
+<symbol id="sync" viewBox="0 0 24 24"><path d="M20 5v5h-5m5 0A8.3 8.3 0 1 0 19 17"/></symbol>
+<symbol id="thumb" viewBox="0 0 24 24"><path d="M7 10v11H3V10zm0 0 4-5c.6-.8 1-2 1-3 2.8 0 3.8 1.8 3.3 4L14.6 9h4.9c1.6 0 2.6 1.4 2.2 3l-1.6 7c-.3 1.2-1 2-2.5 2H7"/></symbol>
+</svg>
+
+<canvas id="ocean" aria-hidden="true"></canvas>
+<div class="depth" aria-hidden="true"><span>0 м</span></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<header class="site-header">
+<div class="wrap bar">
+<a class="brand" href="index.html"><img src="assets/brand.png" alt="PatrickShop" width="645" height="128"></a>
+<nav id="links" aria-label="Разделы"><a href="index.html">Главная</a><a href="index.html#prices">Цены</a><a href="catalog.html">Каталог игр</a><a href="reviews.html">Отзывы</a><a href="how.html">Как купить</a><a href="help.html">Помощь</a><a href="about.html">О магазине</a></nav>
+<a class="btn ghost small" aria-label="Telegram" href="https://t.me/patrickshop1" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#tg"/></svg><span class="contact-label">Telegram</span><span class="dot" data-support-dot hidden></span></a>
+<button id="burger" aria-controls="links" aria-expanded="false" aria-label="Меню"><svg aria-hidden="true"><use href="#menu"/></svg></button>
+</div>
+</header>
+
+<main>
+<div class="ice-line" aria-hidden="true"></div>
+<section class="wrap section land-hero"><p class="gp-status">Game Pass для консоли</p><h1>Game Pass Ultimate для Xbox</h1><p class="gp-lead">Подписка на 1–12 месяцев для Xbox Series X|S и Xbox One. В каталоге <span data-count="series">сотни игр</span> для Series X|S и <span data-count="one">сотни игр</span> — для Xbox One. Сетевая игра уже включена.</p><div class="gp-actions"><a class="btn primary" href="index.html#prices">Выбрать срок и цену</a><a class="more" href="how.html">Как проходит покупка<svg aria-hidden="true"><use href="#chev"/></svg></a></div></section>
+<section class="wrap section"><h2>Что даёт Ultimate на Xbox</h2><ul class="land-cards"><li><h3>Сотни игр на консоли</h3><p>Весь каталог Game Pass для Xbox. Игры ставятся прямо из раздела Game Pass на консоли.</p></li><li><h3>Сетевая игра</h3><p>Онлайн-мультиплеер на Xbox входит в подписку — отдельно платить не нужно.</p></li><li><h3>Новинки в день выхода</h3><p>Новые игры Xbox доступны в день релиза, без покупки.</p></li><li><h3>EA Play, Ubisoft+ Classics, Fortnite Crew</h3><p>Игры EA и Ubisoft, а также набор Fortnite Crew входят в Ultimate.</p></li></ul></section>
+<section class="wrap section land-split"><div><h2>Xbox Series X|S или Xbox One?</h2><p>Подписка одна и та же. На Series X|S доступно больше игр: новые проекты часто выходят только на консолях текущего поколения. Чтобы проверить конкретную игру, открой <a href="catalog.html">каталог</a> и выбери платформу.</p></div><div><h2>На какой аккаунт</h2><p>Подключаем на аккаунт Microsoft, с которым ты входишь на консоли. Если хочешь начать с нуля — выбери вариант «Новый аккаунт», его можно создать бесплатно.</p></div></section>
+<section class="wrap section gp-more"><h2>Новое в Game Pass на Xbox</h2><ul class="gp-grid" data-games="console-new"></ul><a class="more" href="games/">Все игры Game Pass списком<svg aria-hidden="true"><use href="#chev"/></svg></a></section>
+<section class="wrap section"><h2>Как купить</h2><ol class="land-steps"><li><strong>Выбери срок</strong> от 1 до 12 месяцев и тип аккаунта: свой или новый.</li><li><strong>Оплати</strong> заказ на Plati.Market через СБП без комиссии.</li><li><strong>Отправь продавцу</strong> в переписке заказа код покупки и данные аккаунта Microsoft. Подключение обычно занимает 10–120 минут.</li></ol><div class="gp-actions"><a class="btn primary" href="index.html#prices">Выбрать срок и цену</a><a class="more" href="how.html">Как проходит покупка<svg aria-hidden="true"><use href="#chev"/></svg></a></div></section>
+<section class="wrap section land-faq"><h2>Частые вопросы</h2><div class="answers"><details><summary>Нужен ли отдельно Xbox Live Gold или Essential для сетевой игры?</summary><p>Нет. Сетевая игра на консоли уже входит в Game Pass Ultimate.</p></details><details><summary>Работает ли подписка на Xbox One?</summary><p>Да. Ultimate работает на Xbox One и Xbox Series X|S, но часть новых игр выходит только на Series X|S.</p></details><details><summary>Можно ли играть с одного аккаунта на двух консолях?</summary><p>Подписка привязана к аккаунту. Если консоль назначена домашней для этого аккаунта, игры Game Pass доступны и другим профилям на ней.</p></details><details><summary>Сколько ждать подключения?</summary><p>Обычно 10–120 минут с начала обработки заказа, в редких случаях — до 24 часов.</p></details></div></section>
+<div class="wrap return-offer"><div><strong>Game Pass Ultimate</strong><p data-choice>На свой или новый аккаунт Microsoft</p></div><a class="btn primary" href="index.html#prices">Выбрать срок</a></div>
+<div class="lights" aria-hidden="true"><canvas id="garland"></canvas></div>
+
+<div class="seabed">
+</div>
+</main>
+
+<footer class="site-footer">
+<div class="wrap">
+<div class="foot-row">
+<a class="brand" href="index.html"><img src="assets/brand.png" alt="PatrickShop" width="645" height="128"></a>
+<a class="more" href="https://t.me/patrickshop1" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#tg"/></svg>@patrickshop1</a>
+</div>
+<div class="foot-links"><a href="index.html">Главная</a><a href="catalog.html">Каталог игр</a><a href="reviews.html">Отзывы</a><a href="how.html">Как купить</a><a href="help.html">Помощь</a><a href="about.html">О магазине</a><a href="index.html#prices">Цены</a><a href="privacy.html">Конфиденциальность</a></div>
+<div class="foot-links foot-seo"><a href="pc.html">Game Pass на ПК</a><a href="xbox.html">Game Pass на Xbox</a><a href="russia.html">Как купить в России</a><a href="compare.html">Сравнение подписок</a><a href="games/">Все игры Game Pass</a></div>
+<p>PatrickShop — независимый продавец на Plati.Market, не связан с Microsoft. Xbox и Game Pass — товарные знаки Microsoft. <a href="https://www.xbox.com/en-US/xbox-game-pass" target="_blank" rel="noopener">Условия Game Pass</a></p>
+</div>
+</footer>
+
+</body>
+</html>

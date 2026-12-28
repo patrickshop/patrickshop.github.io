@@ -60,6 +60,8 @@ jobs:
           sed -i -E "s#(href|src)=\"([a-z-]+\.(css|js))\"#\1=\"\2?v=$v\"#g" _site/*.html
           # Link previews (Telegram, VK) need the site's full address.
           sed -i "s#https://patrickshop-xbox.maynfixx.chatgpt.site/#${{ steps.pages.outputs.base_url }}/#g" _site/index.html
+          # Game pages, the all-games list, numbers on landing pages and the sitemap.
+          python3 tools/build-pages.py _site "$v"
 
       - uses: actions/upload-pages-artifact@v5
         with:
@@ -67,3 +69,8 @@ jobs:
 
       - id: deploy
         uses: actions/deploy-pages@v5
+
+      # Yandex and Bing learn about new and changed pages right away.
+      - name: Сообщить поисковикам об изменениях
+        continue-on-error: true
+        run: python3 tools/indexnow.py indexnow-urls.txt

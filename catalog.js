@@ -311,6 +311,9 @@
     }catch{nativePlayback()}
   }
 
+  // Game pages are built when the site is published; locally the map is missing and the link stays hidden.
+  let slugMap;
+  const slugs=()=>slugMap||(slugMap=fetch('data/slugs.json').then(r=>r.ok?r.json():{}).catch(()=>({})));
   async function openGame(game){
     const token=activeGame={};
     const id=game.id;
@@ -323,6 +326,11 @@
     dialog.querySelector('#game-title').textContent=title;
     dialog.querySelector('.game-meta').textContent=[coming?'Скоро в Game Pass':data.leaving.includes(id)?'Скоро покинет Game Pass':'',labels[category]||category,devices].filter(Boolean).join(' · ');
     dialog.querySelector('.xbox-link').href=storeUrl(id,title);
+    const pageLink=dialog.querySelector('.game-page-link');
+    if(pageLink){
+      pageLink.hidden=true;
+      slugs().then(map=>{if(token===activeGame&&map[id]){pageLink.href='games/'+map[id]+'.html';pageLink.hidden=false}});
+    }
     photos.replaceChildren();
     facts.replaceChildren();
     description.textContent='';
