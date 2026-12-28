@@ -55,6 +55,9 @@ jobs:
         run: |
           mkdir _site
           rsync -a --exclude '.git' --exclude '.github' --exclude 'tools' --exclude '_site' --exclude '*.md' ./ _site/
+          # Each publish gets its own file versions, so phones never mix new pages with cached old styles.
+          v=$(git rev-parse --short HEAD)
+          sed -i -E "s#(href|src)=\"([a-z-]+\.(css|js))\"#\1=\"\2?v=$v\"#g" _site/*.html
           # Link previews (Telegram, VK) need the site's full address.
           sed -i "s#https://patrickshop-xbox.maynfixx.chatgpt.site/#${{ steps.pages.outputs.base_url }}/#g" _site/index.html
 
