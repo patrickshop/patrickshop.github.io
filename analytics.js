@@ -2,14 +2,14 @@
 // Site statistics in Yandex Metrika: visits, sources, search queries and the actions that matter.
 // Nothing loads until COUNTER holds the counter number from metrika.yandex.ru.
 (()=>{
-const COUNTER=0;
+const COUNTER=116153202;
 if(!COUNTER)return;
 
 window.ym=window.ym||function(){(window.ym.a=window.ym.a||[]).push(arguments)};
 window.ym.l=Date.now();
-window.ym(COUNTER,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});
+window.ym(COUNTER,'init',{ssr:true,clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true,referrer:document.referrer,url:location.href});
 // The counter script loads when the page is idle, so it never slows the first screen.
-const load=()=>{const s=document.createElement('script');s.async=true;s.src='https://mc.yandex.ru/metrika/tag.js';document.head.append(s)};
+const load=()=>{const s=document.createElement('script');s.async=true;s.src='https://mc.yandex.ru/metrika/tag.js?id='+COUNTER;document.head.append(s)};
 'requestIdleCallback' in window?requestIdleCallback(load,{timeout:3000}):setTimeout(load,1500);
 
 const goal=(name,params)=>window.ym(COUNTER,'reachGoal',name,params);
